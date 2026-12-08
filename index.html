@@ -154,6 +154,9 @@
   .w-input:focus{outline:2px dotted #000;outline-offset:1px}
   .w-input.ok{background:#00FF00;color:#000;border-color:var(--in)}
   .w-input.near{background:#FFFF00;color:#000;border-color:var(--in)}
+  .w-input.bad{background:#FFB0B0;color:#000;border-color:var(--in)}
+  .ans-got{background:#00FF00;padding:0 3px}
+  .ans-miss{background:#FFFF00;color:#C00000;font-weight:900;padding:0 3px;border-bottom:2px solid #C00000}
   .w-fn{font-size:15px;color:#000;margin:0 1px}
 
   /* --- 计时器 = 点击计数器 --- */
@@ -353,7 +356,7 @@ async function getMic(){
 }
 
 /* ============ 工具 ============ */
-function clean(w){ return w.toLowerCase().replace(/[^a-z'-]/g,""); }
+function clean(w){ return w.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z'-]/g,""); }
 function tokenize(s){ return s.split(/(\s+)/).filter(x=>x.length); } // keep spaces
 function isFn(w){ return FUNCTION_WORDS.has(clean(w)); }
 
@@ -831,14 +834,15 @@ function renderStage(){
 /* Stage 1: 精听默写（分层求助） */
 let dictLayer={};   // {si: 0纯默写 / 1词数字母 / 2中文 / 3答案}
 let dictLocked={};  // {si: [已锁定的正确前缀词]}（纯默写用）
+let dictVals={};    // {si: {wi: {v:填的内容, c:已按空格确认}}}（词数/字母、中文层用，切层不清空）
 let loopSi=-1;      // 正在循环播放的句子
 function renderDictation(){
   const a=state.article;
-  dictLayer={}; dictLocked={};
+  dictLayer={}; dictLocked={}; dictVals={};
   const blocks=a.sentences.map((sent,si)=>`<div class="sent" id="dict-${si}">${dictSentence(si)}</div>`).join("");
   return `<div class="panel">
     <h2>① 精听默写</h2>
-    <p class="hint">纯听写：点 <b>▶</b> 听一次（再点一下立即停）、或点 <b>🔁</b> 循环重复这一句，直到默写出来。默认不给任何提示——听不出来再逐级求助（词数/字母 → 中文 → 答案），没写出的词自动进词汇本。<br><b>不认识的词？</b>先点「显示词数/字母」（或下面「全部词数/字母」），再<b>${IS_TOUCH?'长按':'右键点'}那个横线空格</b>，就弹出它的中文释义 + 真人发音。</p>
+    <p class="hint">纯听写：点 <b>▶</b> 听一次（再点一下立即停）、或点 <b>🔁</b> 循环重复这一句，直到默写出来。默认不给任何提示——听不出来再逐级求助（词数/字母 → 中文 → 答案），每个词打完<b>按空格确认</b>：对了变绿、跳到下一格；不对会标色停住，再按一次空格跳过。往下一级求助时已写对的词都保留，只有没写出的词进词汇本。<br><b>不认识的词？</b>先点「显示词数/字母」（或下面「全部词数/字母」），再<b>${IS_TOUCH?'长按':'右键点'}那个横线空格</b>，就弹出它的中文释义 + 真人发音。</p>
     <div class="row" style="margin-bottom:14px">
       <span style="font-size:13px;font-weight:bold">一键全显：</span>
       <button class="btn ghost sm" onclick="setAllLayer(0)">纯默写（收起）</button>
@@ -872,11 +876,36 @@ function dictBody(si){
     const raw=ansTokens(si), locked=dictLocked[si]||[];
     const chips=locked.map(w=>`<span class="lockword">${w}</span>`).join('');
     if(locked.length>=raw.length) return `<div class="whole-wrap">${chips}<span style="color:#008000;font-weight:bold;font-size:18px">✓ 全对</span></div>`;
-    return `<div class="whole-wrap">${chips}<input class="w-whole" id="whole-${si}" placeholder="${locked.length?'继续…':'听着把整句默写出来…'}" oninput="checkWhole(${si})" onkeydown="if(event.key==='Enter')event.preventDefault()" autocomplete="off" autocapitalize="off" spellcheck="false"/></div>`;
+    return `<div class="whole-wrap">${chips}<input class="w-whole" id="whole-${si}" placeholder="${locked.length?'继续…':'听着把整句默写出来…'}" oninput="checkWhole(${si})" onkeydown="if(event.key==='Enter')event.preventDefault()" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/></div>`;
   }
   if(layer===1) return `<div class="words">${wordBlanks(si)}</div>`;
   if(layer===2) return `<div class="zh" style="margin-bottom:6px">${sent.zh}</div><div class="words">${wordBlanks(si)}</div>`;
-  return `<div class="zh" style="margin-bottom:6px">${sent.zh}</div><div class="out-sent" style="font-size:17px;line-height:1.8">${sent.en}</div>`;
+  return `<div class="zh" style="margin-bottom:6px">${sent.zh}</div><div class="out-sent" style="font-size:17px;line-height:1.8">${answerMarked(si)}</div>`;
+}
+/* 答案层：自己写对的词标绿，没写出来的（这次揭晓的）标黄 */
+function answerMarked(si){
+  const got=gotIndexes(si); let wi=0;
+  return tokenize(state.article.sentences[si].en).map(t=>{
+    if(/^\s+$/.test(t) || !clean(t)) return t;
+    const idx=wi++;
+    return `<span class="${got.has(idx)?'ans-got':'ans-miss'}">${t}</span>`;
+  }).join("");
+}
+/* 已写对的词（按位置）：纯默写锁定的前缀 + 后面几层按空格确认对的 */
+function gotIndexes(si){
+  const got=new Set(), locked=dictLocked[si]||[], vals=dictVals[si]||{};
+  const toks=tokenize(state.article.sentences[si].en).filter(t=>!/^\s+$/.test(t) && clean(t));
+  toks.forEach((t,i)=>{
+    if(i<locked.length) got.add(i);
+    else if(vals[i] && clean(vals[i].v)===clean(t)) got.add(i);   // 填对了但还没按空格，也算会
+  });
+  return got;
+}
+/* 回到纯默写时：把从句首起连续写对的词并成锁定前缀 */
+function syncLocked(si){
+  const raw=ansTokens(si), got=gotIndexes(si), locked=[];
+  while(locked.length<raw.length && got.has(locked.length)) locked.push(raw[locked.length]);
+  dictLocked[si]=locked;
 }
 function dictSentence(si){ return `<div id="ctrl-${si}">${dictCtrl(si)}</div><div id="body-${si}">${dictBody(si)}</div>`; }
 function wordBlanks(si){
@@ -892,14 +921,16 @@ function wordBlanks(si){
     const punct=t.replace(/[a-zA-Z'-]/g,"");
     const isLocked=idx<locked.length;
     const letters=t.replace(/[^a-zA-Z'-]/g,""); // 保留原大小写，用于预填
-    const valueAttr=isLocked?` value="${letters}"`:"";
-    const okClass=isLocked?" ok":"";
-    return `<span style="white-space:nowrap"><input class="w-input${okClass}" id="${id}" size="${Math.max(c.length,2)}" data-ans="${c}"${valueAttr} placeholder="${'·'.repeat(c.length)}" oninput="checkWord('${id}')" onkeydown="dictKey(event,'${id}')" oncontextmenu="wordDef(event,'${c}')" title="${IS_TOUCH?'长按':'右键'}查词义" autocomplete="off" autocapitalize="off" spellcheck="false"/>${punct}</span>`;
+    const saved=(dictVals[si]||{})[idx];
+    const val=isLocked?letters:(saved?saved.v:"");
+    const valueAttr=val?` value="${val.replace(/"/g,'&quot;')}"`:"";
+    const okClass=isLocked?" ok":(saved&&saved.c?" "+confirmClass(saved.v,c):"");
+    return `<span style="white-space:nowrap"><input class="w-input${okClass}" id="${id}" size="${Math.max(c.length,2)}" data-ans="${c}"${valueAttr} placeholder="${'·'.repeat(c.length)}" oninput="checkWord('${id}')" onkeydown="dictKey(event,'${id}')" oncontextmenu="wordDef(event,'${c}')" title="${IS_TOUCH?'长按':'右键'}查词义" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>${punct}</span>`;
   }).join("");
 }
 /* 一键全显 */
 function setAllLayer(n){
-  state.article.sentences.forEach((_,si)=>{ dictLayer[si]=n; if(n===3) collectUnknown(si); refreshSentence(si); });
+  state.article.sentences.forEach((_,si)=>{ if((dictLayer[si]||0)===n) return; dictLayer[si]=n; if(n===0) syncLocked(si); if(n===3) collectUnknown(si); refreshSentence(si); });
 }
 /* 手机没有右键：长按横线空格同样弹出词义 */
 const IS_TOUCH = window.matchMedia && matchMedia('(hover:none)').matches;
@@ -956,22 +987,18 @@ function stopAllAudio(){ playingSi=-1; loopSi=-1; stopRealAudio(); if(window.spe
 /* 逐级求助（body 变化，需整句重绘） */
 function dictHelp(si){
   const cur=dictLayer[si]||0; if(cur>=3) return;
+  if(cur===0) syncLocked(si);
   dictLayer[si]=cur+1;
   if(dictLayer[si]===3) collectUnknown(si); // 显示答案：没写出的词进词汇本
   refreshSentence(si);
 }
-function dictLess(si){ const cur=dictLayer[si]||0; if(cur<=0) return; dictLayer[si]=cur-1; refreshSentence(si); } // 收起一层，可回到纯默写
-function getGot(si){
-  const set=new Set();
-  document.querySelectorAll('#dict-'+si+' .w-input').forEach(el=>{ if(clean(el.value)===el.dataset.ans && el.value) set.add(el.dataset.ans); });
-  const whole=document.getElementById('whole-'+si);
-  if(whole) whole.value.split(/\s+/).map(clean).filter(Boolean).forEach(w=>set.add(w));
-  return set;
-}
+function dictLess(si){ const cur=dictLayer[si]||0; if(cur<=0) return; dictLayer[si]=cur-1; if(dictLayer[si]===0) syncLocked(si); refreshSentence(si); } // 收起一层，可回到纯默写
 function collectUnknown(si){
-  const got=getGot(si);
-  state.article.sentences[si].en.split(/\s+/).forEach(t=>{
-    const c=clean(t); if(c && !isFn(t) && !got.has(c)) addVocab(c, state.article.title);
+  const got=gotIndexes(si); let wi=0;
+  tokenize(state.article.sentences[si].en).forEach(t=>{
+    if(/^\s+$/.test(t) || !clean(t)) return;
+    const idx=wi++;
+    if(!isFn(t) && !got.has(idx)) addVocab(clean(t), state.article.title);
   });
 }
 
@@ -1002,17 +1029,34 @@ function checkWhole(si){
   }
 }
 function focusWord(si,wi){ const el=document.getElementById('w-'+si+'-'+wi); if(el){ el.focus(); el.select(); } }
+/* 往后找下一个还没写对的格子（已绿的跳过）；后面都对了就停在原地 */
+function focusNextOpen(si,wi){
+  for(let i=wi+1;;i++){ const el=document.getElementById('w-'+si+'-'+i); if(!el) return; if(!el.classList.contains('ok')){ el.focus(); el.select(); return; } }
+}
+function confirmClass(v,ans){ const m=wordMatch(clean(v),ans); return m==='exact'?'ok':m==='near'?'near':'bad'; }
+function saveWordVal(id,v,c){ const p=id.split('-'); (dictVals[p[1]]||(dictVals[p[1]]={}))[+p[2]]={v,c}; }
+/* 打字时不判对错（和纯默写一样），按空格才确认 */
 function checkWord(id){
   const el=document.getElementById(id);
-  el.classList.remove('ok','near');
-  if(!el.value) return;
-  const m=wordMatch(clean(el.value), el.dataset.ans);
-  if(m==='exact'){ el.classList.add('ok'); const p=id.split('-'); focusWord(p[1],+p[2]+1); }
-  else if(m==='near'){ el.classList.add('near'); } // 接近（拼错1个字母）：黄色提示，不自动跳，方便订正
+  if(/\s$/.test(el.value)){ el.value=el.value.trim(); confirmWord(id); return; } // 手机键盘的空格走这里
+  el.classList.remove('ok','near','bad');
+  saveWordVal(id, el.value, false);
+}
+function confirmWord(id){
+  const el=document.getElementById(id); const p=id.split('-'); const si=p[1], wi=+p[2];
+  const v=el.value.trim();
+  const prev=(dictVals[si]||{})[wi];
+  if(!v){ focusNextOpen(si,wi); return; }                    // 空格子：直接跳过
+  const cls=confirmClass(v, el.dataset.ans);
+  el.classList.remove('ok','near','bad'); el.classList.add(cls);
+  saveWordVal(id, v, true);
+  if(cls==='ok') focusNextOpen(si,wi);
+  else if(prev && prev.c && prev.v===v) focusNextOpen(si,wi); // 不对：先标色停住；同样内容再按一次空格就跳过
 }
 function dictKey(e,id){
   const p=id.split('-'); const si=p[1], wi=+p[2];
-  if(e.key===' '||e.key==='Enter'||e.key==='Tab'){ e.preventDefault(); focusWord(si,wi+1); }
+  if(e.key===' '||e.key==='Enter'){ e.preventDefault(); confirmWord(id); }
+  else if(e.key==='Tab' && !e.shiftKey){ e.preventDefault(); confirmWord(id); }
   else if(e.key==='Backspace' && e.target.value===''){ e.preventDefault(); focusWord(si,wi-1); }
 }
 
