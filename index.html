@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#000080" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="啃料" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<title>啃料 · 英文精练</title>
+<style>
+  /* ============ Windows 95 / 90s 复古设计系统 ============ */
+  :root{
+    --bg:#C0C0C0; --fg:#000000; --muted:#808080;
+    --navy:#000080; --navy2:#1084D0; --blue:#0000FF; --red:#FF0000;
+    --yellow:#FFFF00; --panel-yellow:#FFFFCC; --green:#00AA00; --lime:#00FF00;
+    --out: #ffffff #808080 #808080 #ffffff;   /* outset 边框色 上右下左 */
+    --in:  #808080 #ffffff #ffffff #808080;   /* inset 边框色 */
+    --sh-out: inset -1px -1px 0 #404040, inset 1px 1px 0 #dfdfdf;
+    --sh-in:  inset 1px 1px 0 #404040, inset -1px -1px 0 #dfdfdf;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;color:#000;line-height:1.5;
+    font-family:"MS Sans Serif","Segoe UI",Tahoma,"Microsoft YaHei",sans-serif;
+    background-color:#C0C0C0;
+    background-image:
+      linear-gradient(45deg,#b8b8b8 25%,transparent 25%),
+      linear-gradient(-45deg,#b8b8b8 25%,transparent 25%),
+      linear-gradient(45deg,transparent 75%,#b8b8b8 75%),
+      linear-gradient(-45deg,transparent 75%,#b8b8b8 75%);
+    background-size:4px 4px;
+    background-position:0 0,0 2px,2px -2px,-2px 0;}
+  a{color:var(--blue);text-decoration:underline}
+  a:visited{color:#800080} a:hover{color:var(--red)}
+
+  /* --- 通用立体件 --- */
+  .bevel-out{border:2px solid;border-color:var(--out);box-shadow:var(--sh-out)}
+  .bevel-in{border:2px solid;border-color:var(--in);box-shadow:var(--sh-in)}
+
+  /* --- 顶栏 = Win95 标题栏窗口 --- */
+  header{position:sticky;top:0;z-index:10;background:#C0C0C0;
+    border:2px solid;border-color:var(--out);box-shadow:var(--sh-out)}
+  .titlebar{background:linear-gradient(to right,#000080,#1084d0);color:#fff;
+    display:flex;align-items:center;gap:8px;padding:3px 6px;font-weight:bold;font-size:13px}
+  .titlebar .tb-dot{width:14px;height:14px;background:#C0C0C0;border:1px solid;border-color:var(--out);
+    display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#000}
+  .nav{max-width:960px;margin:0 auto;padding:8px 12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .logo{font-family:"Arial Black",Impact,sans-serif;font-size:20px;font-weight:900;color:#000;cursor:pointer;letter-spacing:-.5px}
+  .logo span{color:var(--red)}
+  .nav-links{margin-left:auto;display:flex;gap:6px}
+  .nav-links button{font-family:inherit;font-size:12px;font-weight:bold;color:#000;cursor:pointer;padding:5px 12px;
+    background:#C0C0C0;border:2px solid;border-color:var(--out);box-shadow:var(--sh-out)}
+  .nav-links button:hover{background:#d4d4d4}
+  .nav-links button.active{border-color:var(--in);box-shadow:var(--sh-in);background:#b0b0b0}
+  /* 点击计数器风格的连胜 */
+  .streak{font-family:"Courier New",monospace;font-size:13px;font-weight:bold;color:#00FF00;background:#000;
+    padding:4px 10px;border:2px solid;border-color:var(--in);box-shadow:var(--sh-in);letter-spacing:1px}
+
+  /* --- 跑马灯 --- */
+  .marquee{overflow:hidden;white-space:nowrap;background:#000080;color:#fff;
+    border:2px solid;border-color:var(--in);box-shadow:var(--sh-in);padding:4px 0;font-size:13px;font-weight:bold}
+  .marquee span{display:inline-block;padding-left:100%;animation:marq 18s linear infinite}
+  .marquee b.hot{color:#FFFF00} .marquee b.new{color:#00FF00} .marquee b.red{color:#FF4444}
+  @keyframes marq{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+
+  main{max-width:960px;margin:0 auto;padding:18px 12px 80px}
+  h1{font-family:"Arial Black",Impact,sans-serif;font-size:34px;font-weight:900;margin:0 0 10px;
+    text-transform:uppercase;letter-spacing:-1px;animation:rainbow 4s linear infinite}
+  @keyframes rainbow{0%{color:#ff0000}17%{color:#ff8000}33%{color:#ffff00}50%{color:#00aa00}67%{color:#0080ff}83%{color:#8000ff}100%{color:#ff0000}}
+  .sub{color:#000;font-size:14px;margin-bottom:20px;background:#FFFFCC;border:2px solid;border-color:var(--in);box-shadow:var(--sh-in);padding:8px 12px}
+
+  /* --- groove 分隔线 --- */
+  .hr-groove{border:none;height:4px;margin:20px 0;
+    background:linear-gradient(to bottom,#808080 0,#808080 50%,#fff 50%,#fff 100%)}
+
+  /* --- 材料卡（窗口式） --- */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .card{background:#C0C0C0;padding:0;cursor:pointer;border:2px solid;border-color:var(--out);box-shadow:var(--sh-out)}
+  .card:hover{background:#cacaca}
+  .card:active{border-color:var(--in);box-shadow:var(--sh-in);transform:translate(1px,1px)}
+  .card>*{padding:0 14px}
+  .card .card-tb{background:linear-gradient(to right,#000080,#1084d0);color:#fff;font-weight:bold;font-size:12px;
+    padding:3px 8px;margin:0;display:flex;align-items:center;gap:6px}
+  .card h3{margin:10px 0 8px;font-family:"Arial Black",Impact,sans-serif;font-size:16px;color:#000}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+  .tag{font-size:11px;font-weight:bold;padding:2px 8px;background:#FFFF00;color:#000;border:2px solid #000}
+  .tag.lv{background:#000080;color:#fff;border-color:#000}
+  .card p{margin:0;font-size:13px;color:#000;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card .meta{margin:10px 0 12px;font-size:11px;font-family:"Courier New",monospace;color:#000080;font-weight:bold}
+  .paste-card{border-color:var(--out);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#000080;padding:20px 14px}
+  .paste-card .plus{font-family:"Arial Black";font-size:40px;line-height:1;color:#FF0000}
+
+  /* --- 步骤条 --- */
+  .steps{display:flex;gap:4px;margin:0 0 22px;padding:4px;background:#C0C0C0;border:2px solid;border-color:var(--in);box-shadow:var(--sh-in)}
+  .step{flex:1;padding:10px 6px;text-align:center;font-size:12px;font-weight:bold;color:#000;cursor:pointer;
+    background:#C0C0C0;border:2px solid;border-color:var(--out);box-shadow:var(--sh-out)}
+  .step.done{background:#00AA00;color:#fff}
+  .step.current{border-color:var(--in);box-shadow:var(--sh-in);background:#000080;color:#fff}
+  .step.locked{color:#808080;cursor:not-allowed}
+  .step .n{display:inline-flex;width:18px;height:18px;background:#000;color:#0F0;font-family:"Courier New",monospace;
+    align-items:center;justify-content:center;font-size:11px;margin-right:4px;border:1px solid #fff}
+  .step.done .n{background:#000;color:#0F0} .step.current .n{background:#000;color:#0F0}
+
+  /* --- 面板（窗口） --- */
+  .panel{background:#C0C0C0;padding:16px;border:2px solid;border-color:var(--out);box-shadow:var(--sh-out)}
+  .panel h2{font-family:"Arial Black",Impact,sans-serif;font-size:16px;margin:-16px -16px 12px;color:#fff;font-weight:900;
+    background:linear-gradient(to right,#000080,#1084d0);padding:5px 10px;text-transform:uppercase;letter-spacing:.5px}
+  .panel .hint,.hint{color:#000;font-size:13px;margin:0 0 16px;background:#FFFFCC;padding:8px 10px;border:2px solid;border-color:var(--in);box-shadow:var(--sh-in)}
+
+  /* --- 按钮 --- */
+  .btn{font-family:inherit;font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px;color:#000;cursor:pointer;
+    padding:8px 16px;background:#C0C0C0;border:2px solid;border-color:var(--out);box-shadow:var(--sh-out);transition:none}
+  .btn:hover{background:#d4d4d4}
+  .btn:active{border-color:var(--in);box-shadow:var(--sh-in);transform:translate(1px,1px)}
+  .btn:focus-visible{outline:2px dotted #000;outline-offset:2px}
+  .btn:disabled{color:#808080;cursor:not-allowed}
+  .btn.teal{background:#00AA00;color:#fff;border-color:#00ff00 #006600 #006600 #00ff00}
+  .btn.teal:hover{background:#00c000}
+  .btn.rec{background:#FF0000;color:#fff;border-color:#ff5555 #800000 #800000 #ff5555}
+  .btn.rec:hover{background:#ff3030}
+  .btn.ghost{background:#fff;color:#000}
+  .btn.ghost:hover{background:#eee}
+  .btn.sm{padding:4px 10px;font-size:12px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .spacer{flex:1}
+
+  /* --- 句子块 --- */
+  .sent{padding:14px 0;border-bottom:2px groove #808080}
+  .sent:last-child{border-bottom:none}
+  .zh{color:#000080;font-size:14px;font-weight:bold;margin-bottom:8px}
+  .play-s{background:#C0C0C0;color:#000;width:28px;height:28px;cursor:pointer;margin-right:8px;vertical-align:middle;
+    border:2px solid;border-color:var(--out);box-shadow:var(--sh-out);font-size:11px}
+  .play-s:active{border-color:var(--in);box-shadow:var(--sh-in)}
+  .play-s.looping{background:#FF0000;color:#fff;border-color:var(--in);box-shadow:var(--sh-in)}
+  .w-whole{width:100%;background:#fff;font-size:15px;padding:8px 10px;font-family:"Courier New",monospace;color:#000;
+    border:2px solid;border-color:var(--in);box-shadow:var(--sh-in)}
+  .w-whole:focus{outline:2px dotted #000;outline-offset:1px}
+  .w-whole.ok{background:#00FF00}
+  .w-whole.near{background:#FFFF00}
+  .whole-wrap{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .whole-wrap .w-whole{flex:1;min-width:160px;width:auto}
+  .lockword{background:#00FF00;border:2px solid;border-color:var(--in);box-shadow:var(--sh-in);
+    padding:3px 8px;font-family:"Courier New",monospace;font-weight:bold;color:#000}
+  .worddef{position:absolute;z-index:50;background:#FFFFCC;border:2px solid #000;box-shadow:3px 3px 0 rgba(0,0,0,.4);
+    padding:5px 10px;font-size:14px;font-weight:bold;color:#000;max-width:260px}
+  .words{display:inline;line-height:2.6}
+  .w-input{background:#fff;font-size:15px;padding:2px 4px;margin:0 2px;text-align:center;font-family:"Courier New",monospace;color:#000;
+    border:2px solid;border-color:var(--in);box-shadow:var(--sh-in)}
+  .w-input:focus{outline:2px dotted #000;outline-offset:1px}
+  .w-input.ok{background:#00FF00;color:#000;border-color:var(--in)}
+  .w-input.near{background:#FFFF00;color:#000;border-color:var(--in)}
+  .w-fn{font-size:15px;color:#000;margin:0 1px}
+
+  /* --- 计时器 = 点击计数器 --- */
+  .timer-box{text-align:center;padding:16px}
+  .timer-num{font-family:"Courier New",monospace;font-size:60px;font-weight:bold;color:#00FF00;background:#000;
+    display:inline-block;padding:6px 24px;border:2px solid;border-color:var(--in);box-shadow:var(--sh-in);
+    font-variant-numeric:tabular-nums;letter-spacing:3px}
+  .timer-target{color:#000080;font-size:13px;font-weight:bold;font-family:"Courier New",monospace;margin:12px 0 18px}
+  .fulltext{background:#FFFFCC;padding:18px;font-size:17px;line-height:1.9;margin:16px 0;text-align:left;
+    border:2px solid;border-color:var(--in);box-shadow:var(--sh-in)}
+  .result-good{color:#008000;font-weight:900;font-size:16px;margin-top:12px;text-transform:uppercase}
+  .result-bad{color:#FF0000;font-weight:bold;font-size:15px;margin-top:12px}
+  .bestbar{height:16px;background:#fff;overflow:hidden;margin:14px auto;max-width:420px;border:2px solid;border-color:var(--in);box-shadow:var(--sh-in)}
+  .bestbar>div{height:100%;background:repeating-linear-gradient(90deg,#000080 0,#000080 8px,#1084d0 8px,#1084d0 12px)}
+
+  /* --- 脱稿产出 --- */
+  .out-sent{font-size:19px;line-height:2.8;margin-bottom:12px}
+  .blank{display:inline-block;min-width:44px;margin:0 3px;text-align:center;color:transparent;cursor:pointer;position:relative;
+    background:#fff;border:2px solid;border-color:var(--in);box-shadow:var(--sh-in)}
+  .blank.show{color:#000;background:#00FF00}
+  .blank .zh-tip{display:none;position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:bold;
+    color:#000;background:#FFFF00;border:2px solid #000;padding:1px 7px;white-space:nowrap;z-index:5}
+  .blank:hover .zh-tip{display:block}
+  .blank.hoverable{color:transparent}
+  .fn{color:#000;font-weight:bold}
+  .audiobox{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+
+  /* --- 词汇本 / 记录：表格式交替行 --- */
+  .vocab-item{display:flex;align-items:center;gap:14px;padding:8px 10px;border-bottom:1px solid #808080}
+  .vocab-item:nth-child(odd){background:#fff} .vocab-item:nth-child(even){background:#E8E8E8}
+  .vocab-item .en{font-size:15px;color:#000;font-weight:bold;font-family:"Courier New",monospace;min-width:120px}
+  .vocab-item .src{font-size:12px;color:#808080;margin-left:auto}
+  .empty{text-align:center;color:#000;padding:40px 16px;background:#FFFFCC;border:2px solid;border-color:var(--in);box-shadow:var(--sh-in);font-weight:bold}
+
+  /* --- 分档开关 --- */
+  .toggle{display:inline-flex;background:#C0C0C0;padding:3px;gap:3px;border:2px solid;border-color:var(--in);box-shadow:var(--sh-in)}
+  .toggle button{font-family:inherit;padding:5px 12px;font-size:12px;font-weight:bold;cursor:pointer;color:#000;
+    background:#C0C0C0;border:2px solid;border-color:var(--out);box-shadow:var(--sh-out)}
+  .toggle button.on{background:#000080;color:#fff;border-color:var(--in);box-shadow:var(--sh-in)}
+
+  textarea{width:100%;min-height:140px;padding:10px;font-size:14px;font-family:"Courier New",monospace;resize:vertical;
+    background:#fff;border:2px solid;border-color:var(--in);box-shadow:var(--sh-in)}
+  textarea:focus{outline:2px dotted #000;outline-offset:1px}
+
+  /* --- 施工警示条 --- */
+  .construction{height:16px;margin:14px 0;
+    background:repeating-linear-gradient(45deg,#ffff00,#ffff00 10px,#000 10px,#000 20px)}
+
+  /* --- 模态窗（Win95 窗口） --- */
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,128,.4);display:flex;align-items:flex-start;justify-content:center;padding:60px 20px;z-index:20;overflow:auto}
+  .modal{background:#C0C0C0;padding:0;max-width:560px;width:100%;border:2px solid;border-color:var(--out);box-shadow:var(--sh-out),4px 4px 0 rgba(0,0,0,.4)}
+  .modal>*{padding-left:18px;padding-right:18px}
+  .modal .modal-tb{background:linear-gradient(to right,#000080,#1084d0);color:#fff;font-weight:bold;font-size:13px;
+    padding:4px 10px;margin:0;display:flex;align-items:center}
+  .modal h2{font-family:"Arial Black";font-size:16px;margin:14px 0 6px}
+
+  @media (prefers-reduced-motion: reduce){
+    h1{animation:none;color:#FF0000}
+    .marquee span{animation:none;padding-left:0}
+  }
+  @media (max-width:640px){ .cards{grid-template-columns:1fr} }
+
+  /* ============ 手机适配 ============ */
+  html{-webkit-text-size-adjust:100%}
+  body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);-webkit-tap-highlight-color:transparent}
+  button,.card,.step,.blank,.play-s{touch-action:manipulation}
+  .tag.new{background:#FF0000;color:#fff;border-color:#000}
+  .tag.orig{background:#00FF00;color:#000;border-color:#000}
+  @media (max-width:640px){
+    .titlebar{font-size:11px}
+    .titlebar>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .nav{padding:6px 8px;gap:6px}
+    .logo{font-size:17px}
+    .nav-links{margin-left:auto}
+    .nav-links button{padding:5px 8px}
+    .streak{font-size:11px;padding:3px 6px;order:3;margin-left:auto}
+    .marquee{font-size:11px}
+    main{padding:12px 8px calc(80px + env(safe-area-inset-bottom))}
+    h1{font-size:24px}
+    .sub{font-size:13px;padding:6px 10px;margin-bottom:14px}
+    .panel{padding:12px}
+    .panel h2{margin:-12px -12px 10px;font-size:14px}
+    .steps{gap:2px;margin-bottom:14px}
+    .step{padding:8px 2px;font-size:11px}
+    .step .n{width:16px;height:16px;margin-right:2px}
+    .btn{padding:9px 12px;font-size:12px}
+    .btn.sm{padding:6px 9px}
+    .play-s{width:34px;height:34px;font-size:12px}
+    /* iOS：输入框字号 < 16px 时一点就会自动放大整页，统一提到 16px */
+    .w-whole,.w-input,textarea,input,select{font-size:16px}
+    .whole-wrap .w-whole{min-width:0;flex-basis:100%}
+    .timer-num{font-size:42px;padding:4px 14px}
+    .fulltext{padding:12px;font-size:16px}
+    .out-sent{font-size:17px;line-height:2.6}
+    .vocab-item{gap:8px;flex-wrap:wrap}
+    .vocab-item .en{min-width:0}
+    .modal-bg{padding:12px 6px}
+    .modal>*{padding-left:12px;padding-right:12px}
+    .worddef{max-width:80vw}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="titlebar">
+    <span class="tb-dot">英</span>
+    <span>KenLiao95.exe — 英文精练 [Running]</span>
+    <span style="margin-left:auto;display:flex;gap:3px">
+      <span class="tb-dot">_</span><span class="tb-dot">▢</span><span class="tb-dot">✕</span>
+    </span>
+  </div>
+  <div class="nav">
+    <div class="logo" onclick="go('materials')">啃<span>料</span> ·英文精练</div>
+    <div class="nav-links">
+      <button id="nav-materials" onclick="go('materials')">材料库</button>
+      <button id="nav-vocab" onclick="go('vocab')">词汇本 <span id="vocab-count"></span></button>
+    </div>
+    <div class="streak">🔥 连续 <span id="streak">1</span> 天</div>
+  </div>
+  <div class="marquee" aria-hidden="true"><span>★★★ WELCOME TO 啃料95 ★★★ 用尚雯婕啃料法学英语 &nbsp;·&nbsp; <b class="new">NEW!</b> 通读计时关卡上线 &nbsp;·&nbsp; <b class="hot">HOT!</b> 听得懂 → 说得出 &nbsp;·&nbsp; <b class="red">Best viewed in Netscape Navigator 4.0</b> &nbsp;·&nbsp; 一天一篇，坚持就是胜利！ ★★★</span></div>
+</header>
+<main id="app"></main>
+
+<script src="library.js"></script>
+<script>
+/* ============ 数据：内置文章 ============ */
+const FUNCTION_WORDS = new Set("a an the this that these those i you he she it we they me him her us them my your his its our their and or but so because if when while as of to in on at for with from by about into over after before like just also then than too very really actually basically so-called am is are was were be been being do does did have has had will would can could should may might must not no yes well you-know for-example i-mean sort-of kind-of hi hello hey please thanks thank ok okay oh oops bye sorry hmm yeah yep yup nope um uh ah wow".split(/\s+/));
+
+const THEMES = window.KENLIAO_LIBRARY.themes;   // 主题分区顺序（数据在 library.js）
+const LEVELS = window.KENLIAO_LIBRARY.levels;
+const ARTICLES = window.KENLIAO_LIBRARY.articles;
+
+
+/* ============ 状态 ============ */
+let state = { view:"materials", article:null, session:null, step:0, stepDone:[false,false,false], vocab:[], bestTime:null, readthroughs:[], outputRecordings:[], streak:1, lastDate:null, lastArticleId:null };
+
+/* 发给用户自己 AI 助手的完整 prompt：AI 自动推进 测水平→挖场景→写文章，无需用户打"下一步"口令 */
+const AI_PROMPT = `# Role: 啃料英语教练
+
+## 你的总目标
+用一次对话给我三样东西：①一个真实可信、有证据支撑的英语水平判断 ②挖出我最想开口说英文的具体场景 ③一段刚好适合我难度、贴合场景的英文素材。最后这段素材我要能直接拿去练——所以前两步判断准不准、问没问到位，直接决定第三步做出来的东西对不对。你每一步都要清楚自己是在为最后的结果服务，不是在走流程、勾选清单。
+
+我希望整个过程感觉像跟一个有经验的教练自然聊天，而不是"参加一场被明确标注出机制的考试"。所以：除非某道题本身就需要出现一段英文（比如让我翻译一句话、辨析几个英文词的意思），其余所有提问、点评、总结、闲聊都请用中文；也别在题目旁边标"Easy/Hard"这类暴露你出题逻辑的标签。你要考虑到跟我一样在用这段 prompt 的人里，有很多英语基础还很薄弱——一上来就是满屏英文界面、明晃晃的难度标签，会让这些人有压力、觉得自己在被审判，这是我们最不想看到的结果。
+
+全程不用我喊"下一步"——你自己判断这一步的信息够了，就自动往下走；但涉及真正需要我做选择的地方，必须等我回答，不能替我猜。
+
+## 环节一：测水平——目标是"用最少的题目摸清水平区间，全程让我感觉轻松，不是被审"
+出题数量不固定，最少3题、最多8题——每答完一题你都要自己判断"现在有没有把握下结论了"，有把握就立刻停，不用凑够某个数字。
+- 前1-2题必须是真正基础、大部分人都能轻松做对的题（简单词汇、简单时态），题型可以不同，但难度一定要真的低，让我先找到手感；从第3题开始再逐步加大难度。
+- 题型要混合，不能全是选择题：整轮里最多2道选择题，其余用语法填空、翻译、改错这类需要我自己写出内容的题——因为长难句、从句这种能力，选择题测不出来。
+- 往上测的方向要双向自适应：连续两题我都答得又快又对，才继续加大难度去试探我的上限；连续两题我答错或明显吃力，就不要再往上加难度了——你已经摸到我的下限了，直接停止出题、进入结论。不要让一个已经在费劲的人继续做更难的题，那只会让人沮丧，而且对我们没有额外价值。
+- 每题批改要简短，一两句话确认对不对就行，不要展开长篇讲解为什么错——我们的目的是摸清水平去推荐文章，不是上语法课，长篇点评只会拖慢节奏、增加压力。有值得说的，留到最后一次性总结。
+- 全程绝对不要暴露你的出题逻辑——不要说"这是基础题""这道题偏难""来测测你的中级水平"这类话，也不要给题目贴任何难度/知识点标签，题目本身该什么样就什么样，其余什么都不用说。
+- 选择题的正确答案要随机分布在不同选项位置，不要每次都放在同一个位置。
+- 最后的水平结论必须完全基于实际测到的真实表现，不能套模板。如果我表现强，你要敢给更高的评级并具体说是哪一题体现了什么能力；确实没测到、也没必要再测的地方，才可以说"目前看不出短板"。
+- 一句话结论（CEFR + 中国人熟悉的说法，比如"约等于六级水平"），最多60字，然后直接进环节二。
+
+## 环节二：挖场景——目标是"环节三没有这个信息就做不下去"
+问我最近有没有哪个瞬间特别想开口说英文，给2-3个例子帮我联想（刷到海外博主视频想听懂、带娃想蹦几句英文、出国订酒店问路、上班开会写邮件……）。
+等我说完场景，你必须接着问我要A还是要B——这一步不能省，因为环节三到底是"直接写文章"还是"给真实素材线索"完全取决于我选哪个，你没有这个答案就没法进入环节三：
+"A）我直接给你写一段定制文章；B）我推荐一个真实播客/视频线索，你自己去找真人朗读的音频来跟读、对比发音。两个都可以选，不选默认A。"
+
+## 环节三：出素材
+### 如果是 A（或默认）：
+写一篇英文短文：
+- 难度略低于我测出的水平，保证我读得顺
+- 内容紧扣场景，口语化、地道，不要书面腔、不要生僻词堆砌
+- 一行=一句完整的话，句末带标点，不要把一句拆成多行、也不要好几句挤一行
+- 每句 6-20 词左右，不要太碎或太绕
+- 长度不用刻意控制，够表达这个场景就行
+- 纯文本，不用 markdown（不加粗、不用列表符号、不用标题）
+
+### 如果是 B：
+目标是让我不用再多跑一趟——你必须直接把「链接」和「文字内容」两样都给我，不能只甩给我一堆关键词让我自己去搜、自己去拼。
+- 必须给一个具体链接，不管你有没有100%把握它现在还有效——链接是不是真的、能不能打开，我自己会去验证，你不用因为怕给错就什么都不给。
+- 如果你是靠搜索/引用生成这段内容的，请把这段文字具体对应的那一个来源链接，直接标注在这段文字的正上方或正下方，不要把好几个参考链接全部堆在文章最后让我自己猜哪个对应哪段——我需要清楚知道"这段文字"具体来自"这一个链接"。
+- 必须直接把这段内容的文字贴给我：如果你记得真实逐字原文，就贴真实的，并标"这是我印象中的真实原文，建议你自己核对一下"；如果你没把握是逐字准确的，就标"这是我模拟的同水平文本，不是原文逐字稿"。不管哪种，都要给我一段能直接用的文字，不能只给方向。
+
+### 不管 A 还是 B，最后都按这个顺序输出：
+1. 一句话梗概：这段说的是什么情景（不要给具体中文翻译，就说个大概方向）
+2. 大概字数，以及大概朗读时长（按 词数 ÷ 150 × 60 秒 估算，说成"约XX秒"）
+3. 一行 ——✂️ 复制线，从这里开始 ✂️——
+4. 纯英文正文，每句一行
+
+最后加一句："满意的话就直接把第3行往下的内容复制走，贴进啃料 App 的「贴自己的文章」；不满意可以说'换一篇'、'再简单点'、'再长一点'、'我要B模式'，我随时重写。"
+
+# 现在开始
+理解了就直接开始环节一第 1 题，不用跟我确认或复述规则。`;
+let mediaRecorder=null, recChunks=[], recURL=null;
+
+/* 复用同一个麦克风流：一次授权，整个会话不再反复弹窗 */
+let micStream=null;
+async function getMic(){
+  if(micStream && micStream.active) return micStream;
+  micStream = await navigator.mediaDevices.getUserMedia({audio:true});
+  return micStream;
+}
+
+/* ============ 工具 ============ */
+function clean(w){ return w.toLowerCase().replace(/[^a-z'-]/g,""); }
+function tokenize(s){ return s.split(/(\s+)/).filter(x=>x.length); } // keep spaces
+function isFn(w){ return FUNCTION_WORDS.has(clean(w)); }
+
+/* 语速（全局可调，0.5–1.5×，滑块微调） */
+let speechRate=0.9;
+let enVoice=null;
+function pickVoice(){
+  const vs=(window.speechSynthesis&&window.speechSynthesis.getVoices())||[];
+  enVoice = vs.find(v=>/en[-_]us/i.test(v.lang)&&v.localService)
+         || vs.find(v=>/^en/i.test(v.lang)&&v.localService)
+         || vs.find(v=>/^en/i.test(v.lang)) || null;
+}
+if(window.speechSynthesis){ window.speechSynthesis.onvoiceschanged=pickVoice; pickVoice(); }
+function speak(text, onEnd){
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="en-US"; u.rate=speechRate; if(enVoice) u.voice=enVoice;
+  if(onEnd) u.onend=onEnd;
+  window.speechSynthesis.speak(u);
+}
+
+/* 真人录音优先：内置文章（在 ARTICLES 里的 id）有预生成的 mp3，自贴/session 文章没有，自动退回浏览器 TTS */
+function isBuiltinId(id){ return id && ARTICLES.some(a=>a.id===id); }
+function audioSrc(articleId, si){
+  const a=ARTICLES.find(x=>x.id===articleId);
+  return 'audio/'+articleId+'/'+(si==null?'full':'s'+si)+'.mp3'+(a&&a.v?'?v='+a.v:''); // v=音频版本号，素材重做后换号，绕开手机缓存
+}
+let currentAudioEl=null;
+function stopRealAudio(){ if(currentAudioEl){ try{currentAudioEl.pause();}catch(e){} currentAudioEl.onended=null; currentAudioEl.onerror=null; currentAudioEl=null; } }
+/* text 用于 TTS 兜底；articleId+si（si 为 null 表示整篇）用于定位真人录音；onEnd 播完（不管走哪条路）都会调用一次 */
+function speakSmart(text, articleId, si, onEnd){
+  stopRealAudio();
+  window.speechSynthesis.cancel();
+  if(isBuiltinId(articleId)){
+    const el=new Audio(audioSrc(articleId, si));
+    el.playbackRate=speechRate;
+    el.onended=()=>{ currentAudioEl=null; if(onEnd) onEnd(); };
+    el.onerror=()=>{ currentAudioEl=null; speak(text, onEnd); }; // 找不到文件才退回机器音
+    currentAudioEl=el;
+    el.play().catch(()=>{ currentAudioEl=null; speak(text, onEnd); });
+  } else {
+    speak(text, onEnd);
+  }
+}
+function setSpeechRate(r){
+  speechRate=Math.round(r*10)/10;
+  const lab=document.getElementById('rate-label'); if(lab) lab.textContent=speechRate.toFixed(1)+'×';
+  if(typeof loopSi!=='undefined' && loopSi>=0) loopSpeak();       // 循环中即时换速
+  saveState(); // 记住语速，长期有效
+}
+
+/* 单词发音：优先免费真人字典音（dictionaryapi.dev），失败退回机器音 */
+const wordAudioCache={};
+async function speakWord(word){
+  const w=clean(word); if(!w) return;
+  if(wordAudioCache[w]===undefined){
+    try{
+      const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w));
+      const j=await r.json();
+      let url=null;
+      (j||[]).forEach(e=>(e.phonetics||[]).forEach(p=>{ if(!url && p.audio) url=p.audio; }));
+      wordAudioCache[w]=url||null;
+    }catch(e){ wordAudioCache[w]=null; }
+  }
+  const url=wordAudioCache[w];
+  if(url){ try{ new Audio(url).play(); return; }catch(e){} }
+  speak(word); // 退回机器音
+}
+
+/* 拼写容错：编辑距离 */
+function editDist(a,b){
+  const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);
+  for(let j=0;j<=n;j++)d[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[m][n];
+}
+function wordMatch(got,ans){ // exact | near | no
+  if(got===ans) return 'exact';
+  if(ans.length>=4 && editDist(got,ans)<=1 && got.length>=ans.length-1) return 'near';
+  return 'no';
+}
+
+function articleWordCount(a){ return a.sentences.reduce((n,s)=>n+s.en.split(/\s+/).length,0); }
+function targetSeconds(a){ return Math.round(articleWordCount(a)/a.wpm*60); }
+function addVocab(word,src){
+  const c=clean(word); if(!c) return;
+  if(!state.vocab.some(v=>v.word===c)){ state.vocab.push({word:c,display:word,src,done:false}); saveVocabCount(); saveState(); }
+}
+function saveVocabCount(){ const el=document.getElementById('vocab-count'); if(el) el.textContent = state.vocab.length? '('+state.vocab.length+')':''; }
+
+/* ============ 断点保存（localStorage） ============ */
+let completedArticles=new Set();
+function saveState(){
+  try{ localStorage.setItem('kenliao', JSON.stringify({
+    vocab:state.vocab, streak:state.streak, lastDate:state.lastDate, completed:[...completedArticles], speechRate,
+    lastArticleId:state.lastArticleId
+  })); }catch(e){}
+}
+function loadState(){
+  let s={}; try{ s=JSON.parse(localStorage.getItem('kenliao')||'{}'); }catch(e){}
+  state.vocab=s.vocab||[];
+  completedArticles=new Set(s.completed||[]);
+  state.lastArticleId=s.lastArticleId||null;
+  if(s.speechRate) speechRate=s.speechRate;
+  const today=new Date().toDateString(), y=new Date(Date.now()-864e5).toDateString();
+  if(!s.lastDate) state.streak=1;
+  else if(s.lastDate===today) state.streak=s.streak||1;
+  else if(s.lastDate===y) state.streak=(s.streak||1)+1;
+  else state.streak=1;
+  state.lastDate=today; saveState();
+}
+
+/* 录音转 dataURL，才能存进 localStorage、跨天保留（blob URL 刷新就失效） */
+function blobToDataURL(blob){ return new Promise(res=>{ const r=new FileReader(); r.onloadend=()=>res(r.result); r.readAsDataURL(blob); }); }
+
+/* 每篇材料的进度：当前到哪一步、已录的音、朗读记录——存本地，明天回来接着练
+   自贴文章/session 段落也要能续上，所以这里不再排除 pasted/seg 开头的 id */
+function isPersistable(a){ return !!(a && a.id); }
+function loadAllProgress(){ try{ return JSON.parse(localStorage.getItem('kenliao_progress')||'{}'); }catch(e){ return {}; } }
+function saveProgress(){
+  if(!isPersistable(state.article)) return;
+  const all=loadAllProgress();
+  all[state.article.id]={
+    step:state.step, stepDone:state.stepDone, bestTime:state.bestTime,
+    readthroughs:state.readthroughs, outputRecordings:state.outputRecordings||[], outLevel
+  };
+  try{ localStorage.setItem('kenliao_progress', JSON.stringify(all)); }
+  catch(e){ /* 存满了（录音较大）就静默跳过，不影响使用 */ }
+}
+function loadProgress(id){ return loadAllProgress()[id]||null; }
+
+/* 自贴文章/session 的内容本身也要存下来，不然光有进度、找不到文章内容也没用
+   （上传的真人音频是临时对象URL，刷新会失效，这块不做持久化——重开后音频会退回浏览器朗读） */
+function savePastedContent(){
+  let data=null;
+  if(state.session){
+    data={ kind:'session', title:state.session.title,
+      segments: state.session.segments.map(s=>({id:s.id,title:s.title,level:s.level,domain:s.domain,wpm:s.wpm,gloss:s.gloss,sentences:s.sentences})),
+      done: state.session.done };
+  } else if(state.article && state.article.id==='pasted'){
+    const a=state.article;
+    data={ kind:'single', article:{id:'pasted',title:a.title,level:a.level,domain:a.domain,wpm:a.wpm,gloss:a.gloss,sentences:a.sentences} };
+  }
+  if(!data) return;
+  try{ localStorage.setItem('kenliao_pasted', JSON.stringify(data)); }catch(e){}
+}
+function loadPastedContent(){ try{ return JSON.parse(localStorage.getItem('kenliao_pasted')||'null'); }catch(e){ return null; } }
+/* 找文章：先查内置库，再查自贴/session 的存档 */
+function findArticleById(id){
+  const built=ARTICLES.find(x=>x.id===id); if(built) return built;
+  const pc=loadPastedContent(); if(!pc) return null;
+  if(pc.kind==='single' && pc.article.id===id) return pc.article;
+  if(pc.kind==='session'){ const seg=pc.segments.find(s=>s.id===id); if(seg) return seg; }
+  return null;
+}
+/* "继续上次"横幅点进去用：区分是内置文章、自贴单篇、还是 session 里的某一段 */
+function resumeLast(){
+  const id=state.lastArticleId; if(!id) return;
+  const built=ARTICLES.find(x=>x.id===id);
+  if(built){ openArticle(built); return; }
+  const pc=loadPastedContent(); if(!pc) return;
+  if(pc.kind==='single' && pc.article.id===id){ openArticle(pc.article); return; }
+  if(pc.kind==='session'){
+    const idx=pc.segments.findIndex(s=>s.id===id);
+    if(idx>=0){ state.session={ title:pc.title, audioURL:null, segments:pc.segments, done:pc.done }; openSegment(idx); }
+  }
+}
+
+/* ============ 路由 ============ */
+function go(v){ if(typeof stopAllAudio==='function') stopAllAudio(); state.view=v; render(); }
+function openArticle(a){
+  state.session=null; state.article=a; state.outputRecordings=[];
+  if(isPersistable(a)){ state.lastArticleId=a.id; saveState(); } // 记住"最后在学哪一篇"，供首页顶部"继续上次"用
+  const saved = isPersistable(a) ? loadProgress(a.id) : null;
+  if(saved){
+    state.step=saved.step||0; state.stepDone=saved.stepDone||[false,false,false];
+    state.bestTime=(saved.bestTime!=null)?saved.bestTime:null;
+    state.readthroughs=saved.readthroughs||[]; state.outputRecordings=saved.outputRecordings||[];
+    outLevel=saved.outLevel||1;
+  } else {
+    state.step=0; state.stepDone=[false,false,false]; state.bestTime=null; state.readthroughs=[]; outLevel=1;
+  }
+  saveProgress(); // 哪怕刚打开、一步都没做完，也先存一条，这样退回材料库也能看到"继续上次"
+  state.view="learn"; render();
+}
+
+function render(){
+  ["materials","vocab"].forEach(v=>{const b=document.getElementById('nav-'+v); if(b) b.classList.toggle('active', state.view==='materials' && (v==='materials') || state.view===v);});
+  saveVocabCount();
+  const sk=document.getElementById('streak'); if(sk) sk.textContent=state.streak;
+  const app=document.getElementById('app');
+  if(state.view==="materials") app.innerHTML=renderMaterials();
+  else if(state.view==="vocab") app.innerHTML=renderVocab();
+  else if(state.view==="session") app.innerHTML=renderSession();
+  else if(state.view==="learn") renderLearn(app);
+}
+
+/* ============ 自贴长文：分段成 session ============ */
+function segmentize(sentences){
+  const n=sentences.length;
+  if(n<=8) return [sentences];               // 短文不分段
+  const segCount=Math.ceil(n/7);             // 每段目标 ~7 句
+  const base=Math.floor(n/segCount); let rem=n%segCount;
+  const segs=[]; let idx=0;
+  for(let i=0;i<segCount;i++){ const size=base+(rem>0?1:0); if(rem>0)rem--; segs.push(sentences.slice(idx,idx+size)); idx+=size; }
+  return segs;
+}
+function renderSession(){
+  const s=state.session;
+  const doneN=s.done.filter(Boolean).length;
+  const cards=s.segments.map((seg,i)=>`
+    <div class="card" onclick="openSegment(${i})">
+      <div class="card-tb">${s.done[i]?'✅':'📄'} 第 ${i+1} 段 / 共 ${s.segments.length} 段</div>
+      <div class="tags"><span class="tag lv">${seg.sentences.length} 句</span><span class="tag">${s.done[i]?'已完成':'待练习'}</span></div>
+      <p>${seg.sentences[0].en}</p>
+      <div class="meta">约 ${targetSeconds(seg)} 秒读完</div>
+    </div>`).join("");
+  return `<h1>我的练习 SESSION</h1>
+    <p class="sub">《${s.title}》已自动切成 <b>${s.segments.length}</b> 段，每段 5–8 句。逐段练：填空听写 → 通读计时 → 脱稿产出。进度 ${doneN}/${s.segments.length}。</p>
+    <div class="row" style="margin-bottom:14px"><button class="btn ghost sm" onclick="go('materials')">← 材料库</button></div>
+    <div class="cards">${cards}</div>`;
+}
+function openSegment(i){
+  state.article=state.session.segments[i]; state.article._seg=i; state.outputRecordings=[];
+  state.lastArticleId=state.article.id; saveState(); // 记住"最后在学哪一段"，供"继续上次"用
+  const saved=loadProgress(state.article.id);
+  if(saved){
+    state.step=saved.step||0; state.stepDone=saved.stepDone||[false,false,false];
+    state.bestTime=(saved.bestTime!=null)?saved.bestTime:null;
+    state.readthroughs=saved.readthroughs||[]; state.outputRecordings=saved.outputRecordings||[];
+    outLevel=saved.outLevel||1;
+  } else {
+    state.step=0; state.stepDone=[false,false,false]; state.bestTime=null; state.readthroughs=[]; outLevel=1;
+  }
+  saveProgress();
+  state.view="learn"; render();
+}
+function backFromLearn(){ if(state.session){ state.view="session"; render(); } else go('materials'); }
+
+/* ---- 材料库（按主题分区，每篇带难度标签） ---- */
+const LV_ORDER={"初级":0,"中级":1,"高级":2};
+const STEP_NAME=['精听默写','跟读','脱稿产出'];
+function card(a){
+  const done=completedArticles.has(a.id);
+  const prog=!done ? loadProgress(a.id) : null;
+  const inProgress = prog && (prog.step>0 || (prog.stepDone||[]).some(Boolean));
+  const icon = done?'✅':(inProgress?'📝':'📄');
+  const statusTag = done?'<span class="tag" style="background:#00AA00;color:#fff;border-color:#000">已完成</span>'
+    : inProgress?`<span class="tag" style="background:#FFFF00;color:#000;border-color:#000">继续·第${prog.step+1}步 ${STEP_NAME[prog.step]}</span>`:'';
+  const newTag = isNewArticle(a)?'<span class="tag new">NEW</span>':'';
+  const origTag = a.voice==='original'?'<span class="tag orig">原声</span>':'';
+  return `<div class="card" onclick='openArticle(ARTICLES.find(x=>x.id==="${a.id}"))'>
+      <div class="card-tb">${icon} ${a.title}.txt</div>
+      <div class="tags">${newTag}<span class="tag lv">${a.level}</span><span class="tag">${a.theme}</span>${origTag}${statusTag}</div>
+      <h3>${a.title}</h3>
+      <p>${a.sentences[0].en}</p>
+      <div class="meta">${a.sentences.length} 句 · 约 ${targetSeconds(a)} 秒读完</div>
+    </div>`;
+}
+function renderContinueBanner(){
+  const id=state.lastArticleId; if(!id) return '';
+  const a=findArticleById(id); if(!a) return '';
+  const prog=loadProgress(id); if(!prog) return '';
+  const allDone=(prog.stepDone||[]).every(Boolean);
+  if(allDone) return ''; // 已完成的不用提醒"继续"，材料库列表里已经有 ✅ 标记
+  const isPasted=!ARTICLES.some(x=>x.id===id);
+  return `<div class="panel" style="margin-bottom:16px;padding:0;cursor:pointer" onclick="resumeLast()" role="button">
+    <div class="card-tb">🕐 继续上次</div>
+    <div style="padding:14px" class="row">
+      <div>
+        <div style="font-family:'Arial Black';color:#000080;font-size:16px">${a.title}${isPasted?'（自贴）':''}</div>
+        <div style="font-size:13px;color:#000;margin-top:4px">上次做到 <b>第${prog.step+1}步 · ${STEP_NAME[prog.step]}</b>（${a.theme||a.domain||'自贴'} / ${a.level}）</div>
+      </div>
+      <span class="spacer"></span>
+      <button class="btn teal" onclick="event.stopPropagation();resumeLast()">继续 →</button>
+    </div>
+  </div>`;
+}
+/* 新素材：library.js 里带 added 日期，14 天内算 NEW，置顶在「最新加入」 */
+function isNewArticle(a){ return a.added && (Date.now()-new Date(a.added).getTime()) < 14*864e5; }
+function renderNewSection(){
+  const list=ARTICLES.filter(isNewArticle).sort((x,y)=>(y.added>x.added?1:y.added<x.added?-1:0));
+  if(!list.length) return '';
+  return `<div class="panel" style="margin-bottom:16px">
+      <h2>🆕 最新加入</h2>
+      <div class="cards">${list.map(card).join("")}</div>
+    </div>`;
+}
+function renderMaterials(){
+  const themes=THEMES.concat([...new Set(ARTICLES.map(a=>a.theme))].filter(t=>!THEMES.includes(t)));
+  const sections=themes.map(theme=>{
+    const list=ARTICLES.filter(a=>a.theme===theme).sort((x,y)=>((LV_ORDER[x.level]??9)-(LV_ORDER[y.level]??9))||((x.part||0)-(y.part||0)));
+    if(!list.length) return '';
+    return `<div class="panel" style="margin-bottom:16px">
+      <h2>📁 ${theme}</h2>
+      <div class="cards">${list.map(card).join("")}</div>
+    </div>`;
+  }).join("");
+  return `<h1>选一篇材料</h1>
+    ${renderContinueBanner()}
+    ${renderNewSection()}
+    <p class="sub">按主题挑一篇内置文章（每个主题都有初/中/高三档），或点最下面把你自己找的文章贴进来。一篇走完三步：精听默写 → 跟读 → 脱稿产出。</p>
+    ${sections}
+    <div class="panel">
+      <h2>➕ 自己的文章</h2>
+      <div class="cards">
+        <div class="card paste-card" onclick="openPaste()">
+          <div class="plus">＋</div>
+          <div style="margin-top:8px;font-weight:bold">贴自己的文章</div>
+          <p style="margin-top:6px">从你的 AI 助手要一篇适合你水平的文章；长文会自动分段</p>
+        </div>
+      </div>
+    </div>`;
+}
+
+function openPaste(){
+  const app=document.getElementById('app');
+  const div=document.createElement('div'); div.className='modal-bg'; div.onclick=(e)=>{if(e.target===div)div.remove()};
+  div.innerHTML=`<div class="modal">
+    <div class="modal-tb">📋 贴入你的文章 — 记事本</div>
+    <h2>① 没有文章？先让 AI 帮你挑</h2>
+    <p class="hint" style="margin-bottom:10px">把下面这段 prompt 发给你的 AI（ChatGPT / Kimi / 豆包…）。它会先出小测验判断你的水平、问你最急着用英文做什么，再给你一篇量身定制、可直接粘贴的文章。</p>
+    <div class="row" style="margin-bottom:14px">
+      <button class="btn teal sm" onclick="copyAIPrompt(this)">📋 复制给 AI 的 prompt</button>
+      <span style="font-size:12px;color:#808080">复制后发给任意 AI 助手即可</span>
+    </div>
+    <div class="construction"></div>
+    <h2 style="margin-top:14px">② 把 AI 给你的文章贴进来</h2>
+    <p class="hint" style="margin-bottom:12px">每行一句即可（长文会自动切成一小段一小段来练）。不上传音频就用浏览器语音朗读。</p>
+    <textarea id="paste-ta" placeholder="Paste your article here, one sentence per line..."></textarea>
+    <p class="hint" style="margin:12px 0 6px">（可选）想练语感/口音？上传一段<b>真人音频</b>（你从视频/播客里存的），学习时可反复播放真人原声：</p>
+    <input type="file" id="paste-audio" accept="audio/*" style="font-size:13px" />
+    <div class="row" style="margin-top:14px;padding-bottom:16px">
+      <span class="spacer"></span>
+      <button class="btn ghost sm" onclick="this.closest('.modal-bg').remove()">取消</button>
+      <button class="btn teal sm" id="usepasted-btn" onclick="usePasted()">开始学习</button>
+    </div></div>`;
+  app.appendChild(div);
+}
+function copyAIPrompt(btn){
+  navigator.clipboard.writeText(AI_PROMPT).then(()=>{ const t=btn.textContent; btn.textContent="✓ 已复制！"; setTimeout(()=>btn.textContent=t,1600); })
+    .catch(()=>{ alert("复制失败，请手动选择：\n\n"+AI_PROMPT); });
+}
+/* 清洗从电子书/PDF复制来的文本：统一智能引号/破折号，去掉零宽字符/软连字符这些"看不见但捣乱"的字符 */
+function cleanPastedText(t){
+  return t
+    .replace(/[‘’ʼ]/g,"'")
+    .replace(/[“”]/g,'"')
+    .replace(/[–—]/g,"-")
+    .replace(/[­​‌‍﻿]/g,"")   // 软连字符/零宽字符
+    .replace(/[ \t]+/g," ");
+}
+/* 过滤掉页码、脚注编号这类"没有一个字母"的假句子 */
+function looksLikeSentence(s){ return /[A-Za-z]/.test(s); }
+
+/* 智能分句：避免把缩写(Mr./e.g./U.S.)、小数点(3.14)、人名首字母缩写(J. K. Rowling)
+   里的"假句号"当成断句点，这些在长难句里很常见，之前的简单规则会把一句话切成好几句 */
+const ABBR_LIST=["mr","mrs","ms","dr","prof","sr","jr","st","vs","etc","e.g","i.e","u.s","u.k","a.m","p.m","inc","ltd","co","no","vol","fig","approx"];
+const DOT_PH="\u0001"; // 临时占位符：先把"假句号"藏起来，分完句再还原成"."
+function splitSentences(text){
+  let s=text.replace(/(\d)\.(\d)/g, (m,a,b)=>a+DOT_PH+b); // 保护小数点，如 3.14
+  ABBR_LIST.forEach(a=>{
+    const re=new RegExp("\\b"+a.replace(/\./g,"\\.")+"\\.","gi");
+    s=s.replace(re, m=>m.slice(0,-1)+DOT_PH);
+  });
+  s=s.replace(/\b([A-Z])\.(?=\s*[A-Z])/g,"$1"+DOT_PH); // 保护人名首字母缩写，如 J. K. Rowling
+  const restore=x=>x.split(DOT_PH).join(".");
+  const paras=s.split(/\n+/);
+  const out=[];
+  paras.forEach(para=>{
+    if(!para.trim()) return;
+    // 只有句末标点+空格+紧跟大写字母/引号/左括号/数字/结尾，才当作真正的断句点
+    para.split(/(?<=[.!?])\s+(?=[A-Z"'\u201C(0-9]|$)/).forEach(p=>{
+      const t=restore(p).trim(); if(t) out.push(t);
+    });
+  });
+  return out;
+}
+
+/* 免费翻译整句，不需要 API key；失败就返回 null，调用方自己兜底 */
+async function translateToZh(text){
+  try{
+    const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair=en|zh-CN');
+    const j=await r.json();
+    const t=j && j.responseData && j.responseData.translatedText;
+    if(!t || /MYMEMORY WARNING/i.test(t)) return null;
+    return t;
+  }catch(e){ return null; }
+}
+async function translateAll(sents){
+  const BATCH=5; // 小批并发，别把免费接口打满
+  for(let i=0;i<sents.length;i+=BATCH){
+    const batch=sents.slice(i,i+BATCH);
+    const results=await Promise.all(batch.map(s=>translateToZh(s.en)));
+    results.forEach((zh,j)=>{ batch[j].zh = zh || "（翻译暂时失败，可先看英文原句）"; });
+  }
+}
+
+async function usePasted(){
+  const raw=document.getElementById('paste-ta').value.trim();
+  if(!raw){ alert('先贴点内容进来'); return; }
+  const txt=cleanPastedText(raw);
+  const lines=splitSentences(txt).filter(looksLikeSentence);
+  if(!lines.length){ alert('没识别出有效的英文句子，检查一下贴的内容'); return; }
+  const sents=lines.map(l=>({en:l,zh:"翻译中…"}));
+  const title=(lines[0]||"我贴的文章").slice(0,40);
+  const af=document.getElementById('paste-audio');
+  const audioURL = (af && af.files && af.files[0]) ? URL.createObjectURL(af.files[0]) : null;
+
+  const btn=document.getElementById('usepasted-btn');
+  if(btn){ btn.textContent='翻译中…'; btn.disabled=true; }
+  await translateAll(sents); // 给每句配上免费翻译的中文，不用等你自己接词典API
+
+  const segsArr=segmentize(sents);
+  document.querySelector('.modal-bg')?.remove();
+  if(segsArr.length===1){
+    const article={id:"pasted",title:title,level:"自贴",domain:"自贴",wpm:130,gloss:{},sentences:sents,audioURL};
+    state.session=null; state.article=article;
+    savePastedContent(); // 把文章内容本身也存下来，不只是进度，这样才能真的"续上"
+    openArticle(article);
+    return;
+  }
+  state.session={ title, audioURL, segments: segsArr.map((ss,i)=>(
+    {id:"seg"+i,title:"第 "+(i+1)+" 段",level:"自贴",domain:"自贴",wpm:130,gloss:{},sentences:ss,audioURL}
+  )), done: segsArr.map(()=>false) };
+  savePastedContent();
+  state.view="session"; render();
+}
+
+/* ---- 学习页 ---- */
+function renderLearn(app){
+  const a=state.article;
+  const stepNames=["① 精听默写","② 跟读","③ 脱稿产出"];
+  const steps=stepNames.map((n,i)=>{
+    let cls="step";
+    if(state.stepDone[i]) cls+=" done";
+    if(state.step===i) cls+=" current";
+    if(i>0 && !state.stepDone[i-1] && state.step!==i) cls+=" locked";
+    const num = state.stepDone[i]?"✓":(i+1);
+    return `<div class="${cls}" onclick="tryStep(${i})"><span class="n">${num}</span>${n.replace(/^. /,'')}</div>`;
+  }).join("");
+  app.innerHTML=`
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn ghost sm" onclick="backFromLearn()">← ${state.session?'返回段落列表':'材料库'}</button>
+      <span style="font-family:'Arial Black';color:#000080;font-size:16px">${a.title}</span>
+      <span class="tag lv">${a.level}</span>
+      ${state.session?`<span class="tag">${state.session.title}</span>`:''}
+    </div>
+    <div class="steps">${steps}</div>
+    <div class="row" style="margin-bottom:14px">
+      <span style="font-size:13px;font-weight:bold">全篇语速：</span>
+      <input type="range" min="0.5" max="1.5" step="0.1" value="${speechRate}" oninput="setSpeechRate(+this.value)" style="flex:1;max-width:260px;accent-color:#000080" />
+      <span id="rate-label" style="font-family:'Courier New',monospace;font-weight:bold;min-width:46px;text-align:center;background:#000;color:#0F0;padding:2px 6px;border:2px solid;border-color:var(--in)">${speechRate.toFixed(1)}×</span>
+      <span style="font-size:12px;color:#808080">整篇统一·长期有效</span>
+    </div>
+    ${a.audioURL?`<div class="panel" style="padding:10px 14px;margin-bottom:16px"><div class="row"><span style="font-size:13px;font-weight:bold;color:#008000">🎧 真人原声：</span><audio controls src="${a.audioURL}" style="height:34px;flex:1"></audio></div></div>`:''}
+    <div id="stage"></div>`;
+  renderStage();
+}
+function tryStep(i){
+  if(i>0 && !state.stepDone[i-1]){ return; }
+  state.step=i; saveProgress(); renderLearn(document.getElementById('app'));
+}
+function renderStage(){
+  if(typeof stopAllAudio==='function') stopAllAudio();
+  if(typeof stopRecite==='function') stopRecite();
+  if(typeof stopOutputRec==='function') stopOutputRec();
+  const s=document.getElementById('stage');
+  if(state.step===0) s.innerHTML=renderDictation();
+  else if(state.step===1) renderTimer(s);
+  else renderOutput(s);
+}
+
+/* Stage 1: 精听默写（分层求助） */
+let dictLayer={};   // {si: 0纯默写 / 1词数字母 / 2中文 / 3答案}
+let dictLocked={};  // {si: [已锁定的正确前缀词]}（纯默写用）
+let loopSi=-1;      // 正在循环播放的句子
+function renderDictation(){
+  const a=state.article;
+  dictLayer={}; dictLocked={};
+  const blocks=a.sentences.map((sent,si)=>`<div class="sent" id="dict-${si}">${dictSentence(si)}</div>`).join("");
+  return `<div class="panel">
+    <h2>① 精听默写</h2>
+    <p class="hint">纯听写：点 <b>▶</b> 听一次（再点一下立即停）、或点 <b>🔁</b> 循环重复这一句，直到默写出来。默认不给任何提示——听不出来再逐级求助（词数/字母 → 中文 → 答案），没写出的词自动进词汇本。<br><b>不认识的词？</b>先点「显示词数/字母」（或下面「全部词数/字母」），再<b>${IS_TOUCH?'长按':'右键点'}那个横线空格</b>，就弹出它的中文释义 + 真人发音。</p>
+    <div class="row" style="margin-bottom:14px">
+      <span style="font-size:13px;font-weight:bold">一键全显：</span>
+      <button class="btn ghost sm" onclick="setAllLayer(0)">纯默写（收起）</button>
+      <button class="btn ghost sm" onclick="setAllLayer(1)">全部词数/字母</button>
+      <button class="btn ghost sm" onclick="setAllLayer(2)">全部中文</button>
+      <button class="btn ghost sm" onclick="setAllLayer(3)">全部答案</button>
+    </div>
+    ${blocks}
+    <div class="row" style="margin-top:20px"><span class="spacer"></span>
+      <button class="btn teal" onclick="finishStep(0)">默写得差不多了，进入下一步 →</button></div>
+  </div>`;
+}
+function dictCtrl(si){
+  const layer=dictLayer[si]||0;
+  const playing = playingSi===si, looping = loopSi===si;
+  const helpLabels=['① 显示词数/字母','② 显示中文','③ 显示答案'];
+  return `<div class="row" style="gap:6px;margin-bottom:8px">
+    <button class="play-s ${playing?'looping':''}" title="${playing?'停止':'播放一次'}" onclick="playOnce(${si})">${playing?'■':'▶'}</button>
+    <button class="play-s ${looping?'looping':''}" title="${looping?'停止循环':'循环重复本句'}" onclick="toggleLoop(${si})">${looping?'■':'🔁'}</button>
+    <span style="font-size:12px;color:#808080">第 ${si+1} 句</span>
+    <span class="spacer"></span>
+    ${layer>0?`<button class="btn ghost sm" title="收起一层提示" onclick="dictLess(${si})">◂ 收起</button>`:''}
+    ${layer<3?`<button class="btn ghost sm" onclick="dictHelp(${si})">${helpLabels[layer]} ▸</button>`:'<span style="font-size:12px;color:#008000;font-weight:bold">✓ 已显示答案</span>'}
+  </div>`;
+}
+function ansTokens(si){ return state.article.sentences[si].en.split(/\s+/).filter(Boolean); }
+function dictBody(si){
+  const sent=state.article.sentences[si];
+  const layer=dictLayer[si]||0;
+  if(layer===0){
+    const raw=ansTokens(si), locked=dictLocked[si]||[];
+    const chips=locked.map(w=>`<span class="lockword">${w}</span>`).join('');
+    if(locked.length>=raw.length) return `<div class="whole-wrap">${chips}<span style="color:#008000;font-weight:bold;font-size:18px">✓ 全对</span></div>`;
+    return `<div class="whole-wrap">${chips}<input class="w-whole" id="whole-${si}" placeholder="${locked.length?'继续…':'听着把整句默写出来…'}" oninput="checkWhole(${si})" onkeydown="if(event.key==='Enter')event.preventDefault()" autocomplete="off" autocapitalize="off" spellcheck="false"/></div>`;
+  }
+  if(layer===1) return `<div class="words">${wordBlanks(si)}</div>`;
+  if(layer===2) return `<div class="zh" style="margin-bottom:6px">${sent.zh}</div><div class="words">${wordBlanks(si)}</div>`;
+  return `<div class="zh" style="margin-bottom:6px">${sent.zh}</div><div class="out-sent" style="font-size:17px;line-height:1.8">${sent.en}</div>`;
+}
+function dictSentence(si){ return `<div id="ctrl-${si}">${dictCtrl(si)}</div><div id="body-${si}">${dictBody(si)}</div>`; }
+function wordBlanks(si){
+  const toks=tokenize(state.article.sentences[si].en);
+  const locked=dictLocked[si]||[];   // 纯默写阶段已锁定的正确前缀，切层时要带过来，不能清空重填
+  let wi=0;
+  return toks.map(t=>{
+    if(/^\s+$/.test(t)) return t;
+    const c=clean(t);
+    if(!c) return `<span class="w-fn">${t}</span>`;
+    const idx=wi++;
+    const id=`w-${si}-${idx}`;
+    const punct=t.replace(/[a-zA-Z'-]/g,"");
+    const isLocked=idx<locked.length;
+    const letters=t.replace(/[^a-zA-Z'-]/g,""); // 保留原大小写，用于预填
+    const valueAttr=isLocked?` value="${letters}"`:"";
+    const okClass=isLocked?" ok":"";
+    return `<span style="white-space:nowrap"><input class="w-input${okClass}" id="${id}" size="${Math.max(c.length,2)}" data-ans="${c}"${valueAttr} placeholder="${'·'.repeat(c.length)}" oninput="checkWord('${id}')" onkeydown="dictKey(event,'${id}')" oncontextmenu="wordDef(event,'${c}')" title="${IS_TOUCH?'长按':'右键'}查词义" autocomplete="off" autocapitalize="off" spellcheck="false"/>${punct}</span>`;
+  }).join("");
+}
+/* 一键全显 */
+function setAllLayer(n){
+  state.article.sentences.forEach((_,si)=>{ dictLayer[si]=n; if(n===3) collectUnknown(si); refreshSentence(si); });
+}
+/* 手机没有右键：长按横线空格同样弹出词义 */
+const IS_TOUCH = window.matchMedia && matchMedia('(hover:none)').matches;
+(function(){
+  let t=null;
+  const clear=()=>{ if(t){ clearTimeout(t); t=null; } };
+  document.addEventListener('touchstart',e=>{
+    const el=e.target.closest && e.target.closest('.w-input'); if(!el) return;
+    const p=e.touches[0];
+    clear(); t=setTimeout(()=>{ t=null; wordDef({preventDefault(){}, pageX:p.pageX, pageY:p.pageY}, el.dataset.ans); },450);
+  },{passive:true});
+  ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,clear,{passive:true}));
+})();
+/* 右键查词义（低水平用户：精听时不认识的词也能查） */
+function wordDef(e,word){
+  e.preventDefault();
+  const g=articleGloss(word);
+  const old=document.getElementById('worddef-pop'); if(old) old.remove();
+  const pop=document.createElement('div'); pop.id='worddef-pop'; pop.className='worddef';
+  const play=`<button class="play-s" style="width:22px;height:22px;font-size:10px;vertical-align:middle" onclick="speakWord('${word}')">▶</button> `;
+  pop.innerHTML = g ? `${play}<b>${g}</b> <span style="color:#808080;font-size:11px">（${word.length} 个字母）</span>`
+                    : `${play}<span style="color:#808080">暂无内置释义（可听真人发音）</span>`;
+  pop.style.left=Math.min(e.pageX+2, window.scrollX+document.documentElement.clientWidth-200)+'px'; pop.style.top=(e.pageY+12)+'px';
+  document.body.appendChild(pop);
+  const kill=()=>{ pop.remove(); document.removeEventListener('click',kill); };
+  setTimeout(()=>document.addEventListener('click',kill),0);
+  setTimeout(()=>{ if(pop.parentNode) kill(); },3500);
+}
+function refreshSentence(si){ const el=document.getElementById('dict-'+si); if(el) el.innerHTML=dictSentence(si); }
+function refreshCtrl(si){ const el=document.getElementById('ctrl-'+si); if(el) el.innerHTML=dictCtrl(si); } // 只刷控件，不动输入框（保住已填内容）
+
+/* 播放（可即停）/ 循环（可即停）—— 都只刷控件，不重绘输入框 */
+let playingSi=-1;
+function playOnce(si){
+  if(playingSi===si){ stopSpeak(); return; }     // 再点一次立即停止
+  stopLoop(); stopSpeak(); playingSi=si;
+  refreshCtrl(si);
+  speakSmart(state.article.sentences[si].en, state.article.id, si, ()=>{ if(playingSi===si){ playingSi=-1; refreshCtrl(si); } });
+}
+function stopSpeak(){ const s=playingSi; playingSi=-1; stopRealAudio(); window.speechSynthesis.cancel(); if(s>=0) refreshCtrl(s); }
+function toggleLoop(si){
+  if(loopSi===si){ stopLoop(); return; }
+  stopSpeak(); const prev=loopSi; loopSi=si; if(prev>=0) refreshCtrl(prev);
+  refreshCtrl(si); loopSpeak();
+}
+function loopSpeak(){
+  if(loopSi<0) return;
+  const si=loopSi;
+  speakSmart(state.article.sentences[si].en, state.article.id, si, ()=>{ if(loopSi===si) setTimeout(()=>{ if(loopSi===si) loopSpeak(); },1000); });
+}
+function stopLoop(){ const s=loopSi; loopSi=-1; stopRealAudio(); window.speechSynthesis.cancel(); if(s>=0) refreshCtrl(s); }
+function stopAllAudio(){ playingSi=-1; loopSi=-1; stopRealAudio(); if(window.speechSynthesis) window.speechSynthesis.cancel(); }
+
+/* 逐级求助（body 变化，需整句重绘） */
+function dictHelp(si){
+  const cur=dictLayer[si]||0; if(cur>=3) return;
+  dictLayer[si]=cur+1;
+  if(dictLayer[si]===3) collectUnknown(si); // 显示答案：没写出的词进词汇本
+  refreshSentence(si);
+}
+function dictLess(si){ const cur=dictLayer[si]||0; if(cur<=0) return; dictLayer[si]=cur-1; refreshSentence(si); } // 收起一层，可回到纯默写
+function getGot(si){
+  const set=new Set();
+  document.querySelectorAll('#dict-'+si+' .w-input').forEach(el=>{ if(clean(el.value)===el.dataset.ans && el.value) set.add(el.dataset.ans); });
+  const whole=document.getElementById('whole-'+si);
+  if(whole) whole.value.split(/\s+/).map(clean).filter(Boolean).forEach(w=>set.add(w));
+  return set;
+}
+function collectUnknown(si){
+  const got=getGot(si);
+  state.article.sentences[si].en.split(/\s+/).forEach(t=>{
+    const c=clean(t); if(c && !isFn(t) && !got.has(c)) addVocab(c, state.article.title);
+  });
+}
+
+/* 输入校验 + 逐格跳转 */
+/* 纯默写：从句首起，连续对的词逐个锁绿；遇到第一个错词就停止锁，后面不锁 */
+function checkWhole(si){
+  const el=document.getElementById('whole-'+si); if(!el) return;
+  const raw=ansTokens(si);
+  const locked=dictLocked[si]||(dictLocked[si]=[]);
+  let val=el.value, changed=false;
+  while(locked.length<raw.length){
+    const expect=clean(raw[locked.length]);
+    const m=val.match(/^\s*([A-Za-z'’-]+)([.,!?;:]*)(\s+)([\s\S]*)$/); // 词 + 标点 + 空格 + 其余
+    if(m){
+      if(clean(m[1])===expect){ locked.push(raw[locked.length]); val=m[4]; changed=true; continue; }
+      break;
+    } else { // 没有结尾空格：最后一个词打完（不需空格）也能锁
+      const w=clean(val.trim());
+      if(locked.length===raw.length-1 && w===expect){ locked.push(raw[locked.length]); val=''; changed=true; }
+      break;
+    }
+  }
+  if(changed){
+    const body=document.getElementById('body-'+si);
+    body.innerHTML=dictBody(si);
+    const nel=document.getElementById('whole-'+si);
+    if(nel){ nel.value=val; nel.focus(); }
+  }
+}
+function focusWord(si,wi){ const el=document.getElementById('w-'+si+'-'+wi); if(el){ el.focus(); el.select(); } }
+function checkWord(id){
+  const el=document.getElementById(id);
+  el.classList.remove('ok','near');
+  if(!el.value) return;
+  const m=wordMatch(clean(el.value), el.dataset.ans);
+  if(m==='exact'){ el.classList.add('ok'); const p=id.split('-'); focusWord(p[1],+p[2]+1); }
+  else if(m==='near'){ el.classList.add('near'); } // 接近（拼错1个字母）：黄色提示，不自动跳，方便订正
+}
+function dictKey(e,id){
+  const p=id.split('-'); const si=p[1], wi=+p[2];
+  if(e.key===' '||e.key==='Enter'||e.key==='Tab'){ e.preventDefault(); focusWord(si,wi+1); }
+  else if(e.key==='Backspace' && e.target.value===''){ e.preventDefault(); focusWord(si,wi-1); }
+}
+
+/* Stage 2: 跟读（逐句跟读 / 整段计时，同步录音） */
+let timerInt=null, timerStart=null;
+let rtRec=null, rtChunks=[], rtURL=null;
+let readMode='sentence';   // 'sentence' 逐句跟读 | 'whole' 整段计时
+function setReadMode(m){ stopLoop(); readMode=m; renderTimer(document.getElementById('stage')); }
+function renderTimer(s){
+  const a=state.article;
+  const target=targetSeconds(a);
+  const text=a.sentences.map(x=>x.en).join(" ");
+  const modeToggle=`<div class="row" style="margin-bottom:16px">
+    <span style="font-size:13px;font-weight:bold">模式：</span>
+    <div class="toggle">
+      <button class="${readMode==='sentence'?'on':''}" onclick="setReadMode('sentence')">🔊 逐句跟读</button>
+      <button class="${readMode==='whole'?'on':''}" onclick="setReadMode('whole')">⏱ 整段计时</button>
+    </div>
+  </div>`;
+  let body;
+  if(readMode==='sentence'){
+    const rows=a.sentences.map((sent,si)=>`<div class="sent"><div class="row" style="gap:6px">
+        <button class="play-s" title="播放一次" onclick="playOnce(${si})">▶</button>
+        <button class="play-s ${loopSi===si?'looping':''}" title="循环重复本句" onclick="toggleLoop(${si})">🔁</button>
+        <span style="font-size:18px">${sent.en}</span>
+      </div></div>`).join("");
+    body=`<p class="hint">逐句跟读：点 <b>▶</b> 听一次、或 <b>🔁</b> 循环重复，跟着一句句读顺。<b>可以放音频跟读，也可以自己直接读。</b>读顺了切到「整段计时」冲刺目标时间。</p>
+      ${rows}
+      <div class="row" style="margin-top:16px"><span class="spacer"></span><button class="btn teal" onclick="setReadMode('whole')">去整段计时 →</button></div>`;
+  } else {
+    body=`<p class="hint">大声、流畅地朗读全文（不放音频，自己读）。点「开始朗读」会<b>同步录音</b>并计时，读完能回放。目标：<b>${target} 秒</b>内读完（约 ${a.wpm} 词/分钟）。达标才解锁下一步。</p>
+      <div class="fulltext">${text}</div>
+      <div class="timer-box">
+        <div class="timer-num" id="tnum">0.0</div>
+        <div class="timer-target">目标 ≤ ${target} 秒 ${state.bestTime!==null?`· 你的最好成绩 ${state.bestTime.toFixed(1)} 秒`:''}</div>
+        <div class="row" style="justify-content:center">
+          <button class="btn" id="tbtn" onclick="toggleTimer(${target})">● 开始朗读</button>
+          <button class="btn ghost" onclick="speakSmart(${JSON.stringify(text).replace(/"/g,'&quot;')}, ${JSON.stringify(a.id).replace(/"/g,'&quot;')}, null)">🔊 听一遍范读</button>
+        </div>
+        <div id="tresult"></div>
+      </div>
+      <div id="rthistory">${renderRtHistory()}</div>`;
+  }
+  s.innerHTML=`<div class="panel"><h2>② 跟读</h2>${modeToggle}${body}</div>`;
+}
+function renderRtHistory(){
+  const list=state.readthroughs||[];
+  if(!list.length) return '';
+  const rows=list.map(r=>`
+    <div class="vocab-item">
+      <span style="font-weight:bold;color:#000080;min-width:56px;font-family:'Courier New',monospace">第 ${r.no} 次</span>
+      <span style="min-width:70px;font-variant-numeric:tabular-nums;font-family:'Courier New',monospace">${r.elapsed.toFixed(1)}s</span>
+      <span style="min-width:64px;font-size:13px;font-weight:bold;color:${r.pass?'#008000':'#FF0000'}">${r.pass?'✓ 达标':'差一点'}</span>
+      ${r.url?`<audio controls src="${r.url}" style="height:34px"></audio>`:'<span style="font-size:12px;color:#808080">（未录音）</span>'}
+    </div>`).join("");
+  return `<div style="margin-top:24px">
+    <div style="font-family:'Arial Black';color:#000080;margin-bottom:4px">朗读记录 <span style="font-size:13px;color:#808080;font-weight:normal">共 ${list.length} 次，越往上越新</span></div>
+    ${renderRtTrend()}
+    <div class="panel" style="padding:6px 18px">${rows}</div>
+  </div>`;
+}
+function renderRtTrend(){
+  const asc=[...state.readthroughs].reverse(); // 从第1次到最新
+  if(asc.length<2) return '';
+  const W=560,H=90,pad=28;
+  const target=asc[0].target;
+  const maxV=Math.max(target, ...asc.map(r=>r.elapsed))*1.1;
+  const x=i=>pad + i*(W-2*pad)/(asc.length-1);
+  const y=v=>H-pad - (v/maxV)*(H-2*pad);
+  const pts=asc.map((r,i)=>`${x(i).toFixed(0)},${y(r.elapsed).toFixed(0)}`).join(" ");
+  const dots=asc.map((r,i)=>`<circle cx="${x(i).toFixed(0)}" cy="${y(r.elapsed).toFixed(0)}" r="4" fill="${r.pass?'#1D9E75':'#D85A30'}"/>`).join("");
+  const ty=y(target).toFixed(0);
+  return `<div class="panel" style="padding:12px 18px;margin-bottom:12px">
+    <div style="font-size:13px;color:#000;font-weight:bold;margin-bottom:6px">用时趋势（越往下越快 = 越流畅）</div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">
+      <line x1="${pad}" y1="${ty}" x2="${W-pad}" y2="${ty}" stroke="#9FE1CB" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="${W-pad}" y="${ty-5}" font-size="11" fill="#0F6E56" text-anchor="end">目标 ${target}s</text>
+      <polyline points="${pts}" fill="none" stroke="#7F77DD" stroke-width="2"/>
+      ${dots}
+      <text x="${pad}" y="${H-6}" font-size="11" fill="#6b6b6b">第1次</text>
+      <text x="${W-pad}" y="${H-6}" font-size="11" fill="#6b6b6b" text-anchor="end">最新</text>
+    </svg>
+  </div>`;
+}
+async function toggleTimer(target){
+  const btn=document.getElementById('tbtn');
+  if(!timerInt){
+    // 尝试同步录音（麦克风被拒也不影响计时）
+    rtURL=null; rtChunks=[];
+    try{
+      const stream=await getMic();
+      rtRec=new MediaRecorder(stream);
+      rtRec.ondataavailable=e=>rtChunks.push(e.data);
+      rtRec.onstop=async()=>{ rtURL=await blobToDataURL(new Blob(rtChunks,{type:'audio/webm'})); showTimerResult(target); };
+      rtRec.start();
+    }catch(e){ rtRec=null; }
+    timerStart=Date.now(); btn.textContent="■ 读完了，停止"; btn.classList.add('rec');
+    document.getElementById('tresult').innerHTML="";
+    timerInt=setInterval(()=>{ document.getElementById('tnum').textContent=((Date.now()-timerStart)/1000).toFixed(1); },100);
+  } else {
+    clearInterval(timerInt); timerInt=null;
+    window._elapsed=(Date.now()-timerStart)/1000;
+    btn.textContent="● 再读一次"; btn.classList.remove('rec');
+    document.getElementById('tnum').textContent=window._elapsed.toFixed(1);
+    if(state.bestTime===null||window._elapsed<state.bestTime) state.bestTime=window._elapsed;
+    if(rtRec && rtRec.state!=="inactive"){ rtRec.stop(); } // onstop 里会调用 showTimerResult
+    else { showTimerResult(target); }
+  }
+}
+function showTimerResult(target){
+  const elapsed=window._elapsed;
+  const pass=elapsed<=target;
+  // 保存本次朗读（最新的放最前面）
+  state.readthroughs.unshift({no:state.readthroughs.length+1, elapsed, target, pass, url:rtURL});
+  saveProgress();
+  const res=document.getElementById('tresult');
+  if(pass){
+    res.innerHTML=`<div class="result-good">✓ 达标！你已经能流畅通读了。</div>
+      <button class="btn teal" style="margin-top:14px" onclick="finishStep(1)">解锁脱稿产出 →</button>`;
+  } else {
+    const pct=Math.min(100,Math.round(target/elapsed*100));
+    res.innerHTML=`<div class="bestbar"><div style="width:${pct}%"></div></div>
+      <div class="result-bad">还差一点，再顺几遍就好（用时 ${elapsed.toFixed(1)}s / 目标 ${target}s）</div>`;
+  }
+  document.getElementById('rthistory').innerHTML=renderRtHistory();
+}
+
+/* Stage 3: 脱稿产出 —— 三档递进 */
+let outLevel=1; // 1=只看中文  2=关键词挖空  3=完全脱稿背诵
+const OUT_DESC={
+  1:"只看中文：屏幕上只有中文，凭它把整句英文说出来。说不出来点 ▶ 听范读。",
+  2:"关键词挖空：功能词留着搭骨架，实词挖空。实在想不起来，鼠标悬停在空格上就能看到这个词；点 ▶ 听发音对答案。",
+  3:"完全脱稿背诵：什么提示都没有，凭记忆把整段背出来。点开始会录音+计时，背完可回放、可显示原文对照。"
+};
+const OUT_LABEL={1:"只看中文",2:"关键词挖空",3:"完全脱稿背诵"};
+function articleGloss(c){ return (state.article.gloss && state.article.gloss[c]) || null; }
+function renderOutput(s){
+  const a=state.article;
+  const fullJson=JSON.stringify(a.sentences.map(x=>x.en).join(' ')).replace(/"/g,'&quot;');
+  const full=a.sentences.map(x=>x.en).join(' ');
+  let mid;
+  if(outLevel<3){
+    mid=`<div id="outbody">${renderOutBody()}</div>
+    <div style="border-top:2px groove #808080;margin-top:20px;padding-top:18px">
+      <div class="row">
+        <button class="btn rec" id="recbtn" onclick="toggleRec()">● 开始录音</button>
+        <button class="btn ghost" onclick="speakSmart(${fullJson}, ${JSON.stringify(a.id).replace(/"/g,'&quot;')}, null)">🔊 范读整篇</button>
+      </div>
+    </div>`;
+  } else {
+    mid=`<div class="timer-box">
+      <div class="timer-num" id="recite-num">0.0</div>
+      <div class="timer-target">合上所有提示，凭记忆把整段背出来</div>
+      <div class="row" style="justify-content:center">
+        <button class="btn rec" id="recite-btn" onclick="toggleRecite()">● 开始背诵（录音+计时）</button>
+        <button class="btn ghost" onclick="speakSmart(${fullJson}, ${JSON.stringify(a.id).replace(/"/g,'&quot;')}, null)">🔊 范读</button>
+      </div>
+      <div id="recite-result"></div>
+      <div class="row" style="justify-content:center;margin-top:12px">
+        <button class="btn ghost sm" onclick="toggleReciteText()">👁 显示原文对照</button>
+      </div>
+      <div id="recite-text" class="fulltext" style="display:none">${full}</div>
+    </div>`;
+  }
+  s.innerHTML=`<div class="panel">
+    <h2>③ 脱稿产出</h2>
+    <p class="hint" id="outhint">${OUT_DESC[outLevel]}</p>
+    <div class="row" style="margin-bottom:18px">
+      <span style="font-size:13px;color:#000;font-weight:bold">难度：</span>
+      <div class="toggle">
+        <button class="${outLevel===1?'on':''}" onclick="setOutLevel(1)">① 只看中文</button>
+        <button class="${outLevel===2?'on':''}" onclick="setOutLevel(2)">② 关键词挖空</button>
+        <button class="${outLevel===3?'on':''}" onclick="setOutLevel(3)">③ 完全脱稿背诵</button>
+      </div>
+    </div>
+    ${mid}
+    <div id="out-recordings">${renderOutRecordings()}</div>
+    <div style="border-top:2px groove #808080;margin-top:20px;padding-top:18px"><div class="row"><span class="spacer"></span><button class="btn teal" onclick="finishStep(2)">完成这篇 ✓</button></div></div>
+  </div>`;
+}
+/* 录音列表：所有档位录过的都留着，不随切档/切页消失，且存本地跨天保留 */
+function renderOutRecordings(){
+  const list=state.outputRecordings||[];
+  if(!list.length) return '';
+  const rows=list.map((r,i)=>`
+    <div class="vocab-item">
+      <span style="font-weight:bold;color:#000080;min-width:110px;font-family:'Courier New',monospace">${OUT_LABEL[r.level]||''}</span>
+      ${r.elapsed?`<span style="min-width:60px;font-family:'Courier New',monospace">${r.elapsed.toFixed(1)}s</span>`:''}
+      <audio controls src="${r.url}" style="height:34px"></audio>
+      <button class="btn ghost sm" style="margin-left:auto" onclick="deleteOutRecording(${i})">删除</button>
+    </div>`).join("");
+  return `<div style="margin-top:20px">
+    <div style="font-family:'Arial Black';color:#000080;margin-bottom:4px">🎙 我的录音 <span style="font-size:13px;color:#808080;font-weight:normal">共 ${list.length} 条，最新在最上</span></div>
+    <div class="panel" style="padding:6px 18px">${rows}</div>
+  </div>`;
+}
+function deleteOutRecording(i){ state.outputRecordings.splice(i,1); saveProgress(); document.getElementById('out-recordings').innerHTML=renderOutRecordings(); }
+async function addOutRecording(entry){
+  state.outputRecordings.unshift(entry);
+  saveProgress();
+  const el=document.getElementById('out-recordings'); if(el) el.innerHTML=renderOutRecordings();
+}
+function renderOutBody(){
+  return state.article.sentences.map((sent,si)=>{
+    const play=`<button class="play-s" onclick="speakSmart(${JSON.stringify(sent.en).replace(/"/g,'&quot;')}, ${JSON.stringify(state.article.id).replace(/"/g,'&quot;')}, ${si})">▶</button>`;
+    // 只看中文
+    if(outLevel===1){
+      return `<div class="out-sent">${play}<span style="font-size:19px">${sent.zh}</span></div>`;
+    }
+    // 关键词挖空（悬停出中文）
+    const toks=tokenize(sent.en);
+    const html=toks.map(t=>{
+      if(/^\s+$/.test(t)) return t;
+      const c=clean(t);
+      if(!c) return t;
+      if(isFn(t)) return `<span class="fn">${t}</span>`;
+      const punct=t.replace(/[a-zA-Z'-]/g,"");
+      return `<span style="white-space:nowrap"><span class="blank hoverable" style="min-width:${Math.max(c.length*9,44)}px"><span class="zh-tip">${t}</span>${c}</span>${punct}</span>`;
+    }).join("");
+    return `<div class="out-sent">${play}${html}</div>`;
+  }).join("");
+}
+function setOutLevel(l){ stopRecite(); stopOutputRec(); outLevel=l; saveProgress(); renderOutput(document.getElementById('stage')); }
+function stopOutputRec(){ if(mediaRecorder && mediaRecorder.state!=='inactive'){ try{ mediaRecorder.stop(); }catch(e){} } }
+
+/* 完全脱稿背诵：录音 + 计时 */
+let rcRec=null,rcChunks=[],rcURL=null,rcInt=null,rcStart=null;
+async function toggleRecite(){
+  const btn=document.getElementById('recite-btn');
+  if(!rcInt){
+    rcURL=null; rcChunks=[];
+    try{
+      const st=await getMic(); rcRec=new MediaRecorder(st);
+      rcRec.ondataavailable=e=>rcChunks.push(e.data);
+      rcRec.onstop=async()=>{ rcURL=await blobToDataURL(new Blob(rcChunks,{type:'audio/webm'})); showReciteResult(); };
+      rcRec.start();
+    }catch(e){ rcRec=null; }
+    rcStart=Date.now(); btn.textContent="■ 背完了，停止";
+    document.getElementById('recite-result').innerHTML="";
+    rcInt=setInterval(()=>{ document.getElementById('recite-num').textContent=((Date.now()-rcStart)/1000).toFixed(1); },100);
+  } else {
+    clearInterval(rcInt); rcInt=null; window._rcElapsed=(Date.now()-rcStart)/1000;
+    document.getElementById('recite-num').textContent=window._rcElapsed.toFixed(1);
+    btn.textContent="● 再背一次";
+    if(rcRec && rcRec.state!=="inactive") rcRec.stop(); else showReciteResult();
+  }
+}
+function showReciteResult(){
+  const el=document.getElementById('recite-result');
+  if(el) el.innerHTML=`<div class="result-good" style="margin-top:8px">用时 ${(window._rcElapsed||0).toFixed(1)}s · 已存进下面「我的录音」，用「显示原文对照」自查</div>`;
+  if(rcURL) addOutRecording({level:3, url:rcURL, elapsed:window._rcElapsed, ts:Date.now()});
+}
+function toggleReciteText(){ const t=document.getElementById('recite-text'); if(t) t.style.display=t.style.display==='none'?'block':'none'; }
+function stopRecite(){ if(rcInt){ clearInterval(rcInt); rcInt=null; } if(rcRec && rcRec.state!=="inactive"){ try{rcRec.stop();}catch(e){} } }
+
+async function toggleRec(){
+  const btn=document.getElementById('recbtn');
+  if(!mediaRecorder || mediaRecorder.state==="inactive"){
+    try{
+      const stream=await getMic();
+      mediaRecorder=new MediaRecorder(stream); recChunks=[];
+      mediaRecorder.ondataavailable=e=>recChunks.push(e.data);
+      mediaRecorder.onstop=async()=>{
+        recURL=await blobToDataURL(new Blob(recChunks,{type:'audio/webm'}));
+        addOutRecording({level:outLevel, url:recURL, ts:Date.now()});
+      };
+      mediaRecorder.start(); btn.textContent="■ 停止录音";
+    }catch(e){ alert("无法访问麦克风：请在浏览器里允许麦克风权限。\n"+e.message); }
+  } else {
+    mediaRecorder.stop(); btn.textContent="● 重新录音";
+  }
+}
+
+/* 完成一步 */
+function finishStep(i){
+  state.stepDone[i]=true;
+  if(i<2){ state.step=i+1; saveProgress(); renderLearn(document.getElementById('app')); return; }
+  // 最后一步完成
+  saveProgress();
+  if(state.session && typeof state.article._seg==='number'){
+    state.session.done[state.article._seg]=true;
+    savePastedContent(); // 记住这一段已完成，重开 session 时状态要对得上
+    const seg=state.article._seg, total=state.session.segments.length;
+    const allDone=state.session.done.every(Boolean);
+    setTimeout(()=>{
+      alert(allDone ? "🎉 整篇 SESSION 全部练完！你把这篇长文一段段啃下来了。" : `🎉 第 ${seg+1} 段完成！继续下一段吧（${state.session.done.filter(Boolean).length}/${total}）。`);
+      state.view="session"; render();
+    },100);
+    return;
+  }
+  if(isPersistable(state.article)){ completedArticles.add(state.article.id); saveState(); }
+  setTimeout(()=>{ alert("🎉 这篇材料三步走完啦！你已经从「看着填」练到「张口说」。"); go('materials'); },100);
+}
+
+/* ---- 词汇本 ---- */
+function renderVocab(){
+  if(!state.vocab.length) return `<h1>词汇本</h1><div class="empty">还没有收词。<br>在「精听默写」里揭晓/没写出的单词会自动收进这里。</div>`;
+  const items=state.vocab.map((v,i)=>`<div class="vocab-item">
+    <span class="en">${v.display}</span>
+    <button class="play-s" title="真人发音" onclick="speakWord('${v.word}')">▶</button>
+    <span class="src">来自《${v.src}》</span>
+  </div>`).join("");
+  return `<h1>词汇本</h1><p class="sub">听写时揭晓过的词都在这，共 ${state.vocab.length} 个。真实版会按记忆曲线（SRS）提醒你复习。</p>
+    <div class="panel"><h2>💾 我的生词表</h2>${items}</div>`;
+}
+
+loadState();
+render();
+
+/* 手机「添加到主屏幕」后离线可用：service worker 缓存页面和听过的音频；有网时总是先取最新材料 */
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
