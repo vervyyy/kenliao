@@ -272,6 +272,7 @@
     <div class="logo" onclick="go('materials')">啃<span>料</span> ·英文精练</div>
     <div class="nav-links">
       <button id="nav-materials" onclick="go('materials')">材料库</button>
+      <button id="nav-history" onclick="go('history')">记录</button>
       <button id="nav-vocab" onclick="go('vocab')">词汇本 <span id="vocab-count"></span></button>
     </div>
     <div class="streak">🔥 连续 <span id="streak">1</span> 天</div>
@@ -470,8 +471,65 @@ function loadState(){
   state.lastDate=today; saveState();
 }
 
-/* 录音转 dataURL，才能存进 localStorage、跨天保留（blob URL 刷新就失效） */
+/* 录音转 dataURL：只在 IndexedDB 用不了时兜底 */
 function blobToDataURL(blob){ return new Promise(res=>{ const r=new FileReader(); r.onloadend=()=>res(r.result); r.readAsDataURL(blob); }); }
+
+/* ===== 录音存 IndexedDB（容量大，关掉/刷新/重开都在）；localStorage 只放小小的进度数据 =====
+   以前录音转成文字塞进 localStorage，手机上约 5MB 就满，满了之后连"做到第几步"都存不进去。 */
+let _recDB=null;
+function recDB(){
+  return _recDB || (_recDB=new Promise((res,rej)=>{
+    const r=indexedDB.open('kenliao',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('recs');
+    r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
+  }));
+}
+const recURLs={};   // recId -> 可播放的 objectURL
+async function storeRec(blob){
+  const db=await recDB(), id='r'+Date.now()+Math.random().toString(36).slice(2,6);
+  await new Promise((res,rej)=>{ const tx=db.transaction('recs','readwrite'); tx.objectStore('recs').put(blob,id); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); });
+  recURLs[id]=URL.createObjectURL(blob);
+  return id;
+}
+async function loadAllRecs(){
+  const db=await recDB();
+  await new Promise(res=>{
+    const req=db.transaction('recs').objectStore('recs').openCursor();
+    req.onsuccess=()=>{ const c=req.result; if(c){ recURLs[c.key]=URL.createObjectURL(c.value); c.continue(); } else res(); };
+    req.onerror=()=>res();
+  });
+}
+function deleteRec(id){
+  if(!id) return;
+  recDB().then(db=>db.transaction('recs','readwrite').objectStore('recs').delete(id)).catch(()=>{});
+  if(recURLs[id]){ URL.revokeObjectURL(recURLs[id]); delete recURLs[id]; }
+}
+function recSrc(r){ return (r && ((r.recId && recURLs[r.recId]) || r.url)) || ''; }
+/* 录完一段：按录音机真实格式（iPhone 是 mp4，安卓/电脑是 webm）存起来，返回 {recId} 或兜底 {url} */
+async function saveRecording(chunks, rec){
+  const blob=new Blob(chunks,{type:(rec&&rec.mimeType)||(chunks[0]&&chunks[0].type)||'audio/mp4'});
+  try{ return {recId: await storeRec(blob)}; }
+  catch(e){ return {url: await blobToDataURL(blob)}; }
+}
+/* 老版本存在 localStorage 里的 dataURL 录音 → 搬进 IndexedDB，给 localStorage 腾地方 */
+async function migrateOldRecs(){
+  const all=loadAllProgress(); let changed=false;
+  for(const p of Object.values(all)){
+    for(const list of [p.readthroughs||[], p.outputRecordings||[]]){
+      for(const r of list){
+        if(r.url && r.url.startsWith('data:') && !r.recId){
+          try{ r.recId=await storeRec(await (await fetch(r.url)).blob()); delete r.url; changed=true; }catch(e){}
+        }
+      }
+    }
+  }
+  if(changed){ try{ localStorage.setItem('kenliao_progress', JSON.stringify(all)); }catch(e){} }
+}
+let _warnedFull=false;
+function warnStorageFull(){
+  if(_warnedFull) return; _warnedFull=true;
+  alert('手机存储空间不够，这次的进度没能保存。可以去「记录」里删掉一些旧录音再试。');
+}
 
 /* 每篇材料的进度：当前到哪一步、已录的音、朗读记录——存本地，明天回来接着练
    自贴文章/session 段落也要能续上，所以这里不再排除 pasted/seg 开头的 id */
@@ -480,12 +538,19 @@ function loadAllProgress(){ try{ return JSON.parse(localStorage.getItem('kenliao
 function saveProgress(){
   if(!isPersistable(state.article)) return;
   const all=loadAllProgress();
+  const slim=l=>(l||[]).map(r=>{ const o=Object.assign({},r); if(o.recId) delete o.url; return o; }); // 录音本体在 IndexedDB，这里只记编号
   all[state.article.id]={
     step:state.step, stepDone:state.stepDone, bestTime:state.bestTime,
-    readthroughs:state.readthroughs, outputRecordings:state.outputRecordings||[], outLevel
+    readthroughs:slim(state.readthroughs), outputRecordings:slim(state.outputRecordings), outLevel,
+    dict:{layer:dictLayer, locked:dictLocked, vals:dictVals, whole:dictWhole},   // 默写填到哪，重开接着填
+    updated:Date.now()
   };
   try{ localStorage.setItem('kenliao_progress', JSON.stringify(all)); }
-  catch(e){ /* 存满了（录音较大）就静默跳过，不影响使用 */ }
+  catch(e){ warnStorageFull(); }
+}
+function loadDict(saved){
+  const d=(saved&&saved.dict)||{};
+  dictLayer=d.layer||{}; dictLocked=d.locked||{}; dictVals=d.vals||{}; dictWhole=d.whole||{};
 }
 function loadProgress(id){ return loadAllProgress()[id]||null; }
 
@@ -540,17 +605,19 @@ function openArticle(a){
   } else {
     state.step=0; state.stepDone=[false,false,false]; state.bestTime=null; state.readthroughs=[]; outLevel=1;
   }
+  loadDict(saved);
   saveProgress(); // 哪怕刚打开、一步都没做完，也先存一条，这样退回材料库也能看到"继续上次"
   state.view="learn"; render();
 }
 
 function render(){
-  ["materials","vocab"].forEach(v=>{const b=document.getElementById('nav-'+v); if(b) b.classList.toggle('active', state.view==='materials' && (v==='materials') || state.view===v);});
+  ["materials","vocab","history"].forEach(v=>{const b=document.getElementById('nav-'+v); if(b) b.classList.toggle('active', state.view==='materials' && (v==='materials') || state.view===v);});
   saveVocabCount();
   const sk=document.getElementById('streak'); if(sk) sk.textContent=state.streak;
   const app=document.getElementById('app');
   if(state.view==="materials") app.innerHTML=renderMaterials();
   else if(state.view==="vocab") app.innerHTML=renderVocab();
+  else if(state.view==="history") app.innerHTML=renderHistory();
   else if(state.view==="session") app.innerHTML=renderSession();
   else if(state.view==="learn") renderLearn(app);
 }
@@ -592,6 +659,7 @@ function openSegment(i){
   } else {
     state.step=0; state.stepDone=[false,false,false]; state.bestTime=null; state.readthroughs=[]; outLevel=1;
   }
+  loadDict(saved);
   saveProgress();
   state.view="learn"; render();
 }
@@ -658,6 +726,7 @@ function renderMaterials(){
   }).join("");
   return `<h1>选一篇材料</h1>
     ${renderContinueBanner()}
+    ${historyEntries().length?`<div class="row" style="margin:-6px 0 16px"><button class="btn ghost sm" onclick="go('history')">📒 我的学习记录（${historyEntries().length} 篇）→</button></div>`:''}
     ${renderNewSection()}
     <p class="sub">按主题挑一篇内置文章（每个主题都有初/中/高三档），或点最下面把你自己找的文章贴进来。一篇走完三步：精听默写 → 跟读 → 脱稿产出。</p>
     ${sections}
@@ -835,10 +904,10 @@ function renderStage(){
 let dictLayer={};   // {si: 0纯默写 / 1词数字母 / 2中文 / 3答案}
 let dictLocked={};  // {si: [已锁定的正确前缀词]}（纯默写用）
 let dictVals={};    // {si: {wi: {v:填的内容, c:已按空格确认}}}（词数/字母、中文层用，切层不清空）
+let dictWhole={};   // {si: 纯默写框里还没锁定的那截文字}
 let loopSi=-1;      // 正在循环播放的句子
 function renderDictation(){
   const a=state.article;
-  dictLayer={}; dictLocked={}; dictVals={};
   const blocks=a.sentences.map((sent,si)=>`<div class="sent" id="dict-${si}">${dictSentence(si)}</div>`).join("");
   return `<div class="panel">
     <h2>① 精听默写</h2>
@@ -875,7 +944,7 @@ function dictBody(si){
     const raw=ansTokens(si), locked=dictLocked[si]||[];
     const chips=locked.map(w=>`<span class="lockword">${w}</span>`).join('');
     if(locked.length>=raw.length) return `<div class="whole-wrap">${chips}<span style="color:#008000;font-weight:bold;font-size:18px">✓ 全对</span></div>`;
-    return `<div class="whole-wrap">${chips}<input class="w-whole" id="whole-${si}" placeholder="${locked.length?'继续…':'听着把整句默写出来…'}" oninput="checkWhole(${si})" onkeydown="if(event.key==='Enter')event.preventDefault()" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/></div>`;
+    return `<div class="whole-wrap">${chips}<input class="w-whole" id="whole-${si}" placeholder="${locked.length?'继续…':'听着把整句默写出来…'}" value="${(dictWhole[si]||'').replace(/"/g,'&quot;')}" oninput="checkWhole(${si})" onkeydown="if(event.key==='Enter')event.preventDefault()" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/></div>`;
   }
   if(layer===1) return `<div class="words">${wordBlanks(si)}</div>`;
   if(layer===2) return `<div class="zh" style="margin-bottom:6px">${sent.zh}</div><div class="words">${wordBlanks(si)}</div>`;
@@ -930,6 +999,7 @@ function wordBlanks(si){
 /* 一键全显 */
 function setAllLayer(n){
   state.article.sentences.forEach((_,si)=>{ if((dictLayer[si]||0)===n) return; dictLayer[si]=n; if(n===0) syncLocked(si); if(n===3) collectUnknown(si); refreshSentence(si); });
+  saveProgress();
 }
 /* 手机没有右键：长按横线空格同样弹出词义 */
 const IS_TOUCH = window.matchMedia && matchMedia('(hover:none)').matches;
@@ -1020,9 +1090,10 @@ function dictHelp(si){
   if(cur===0) syncLocked(si);
   dictLayer[si]=cur+1;
   if(dictLayer[si]===3) collectUnknown(si); // 显示答案：没写出的词进词汇本
+  saveProgress();
   refreshSentence(si);
 }
-function dictLess(si){ const cur=dictLayer[si]||0; if(cur<=0) return; dictLayer[si]=cur-1; if(dictLayer[si]===0) syncLocked(si); refreshSentence(si); } // 收起一层，可回到纯默写
+function dictLess(si){ const cur=dictLayer[si]||0; if(cur<=0) return; dictLayer[si]=cur-1; if(dictLayer[si]===0) syncLocked(si); saveProgress(); refreshSentence(si); } // 收起一层，可回到纯默写
 function collectUnknown(si){
   const got=gotIndexes(si); let wi=0;
   tokenize(state.article.sentences[si].en).forEach(t=>{
@@ -1051,12 +1122,14 @@ function checkWhole(si){
       break;
     }
   }
+  dictWhole[si]=val;
   if(changed){
     const body=document.getElementById('body-'+si);
     body.innerHTML=dictBody(si);
     const nel=document.getElementById('whole-'+si);
     if(nel){ nel.value=val; nel.focus(); }
   }
+  saveProgress();
 }
 function focusWord(si,wi){ const el=document.getElementById('w-'+si+'-'+wi); if(el){ el.focus(); el.select(); } }
 /* 往后找下一个还没写对的格子（已绿的跳过）；后面都对了就停在原地 */
@@ -1071,6 +1144,7 @@ function checkWord(id){
   if(/\s$/.test(el.value)){ el.value=el.value.trim(); confirmWord(id); return; } // 手机键盘的空格走这里
   el.classList.remove('ok','near','bad');
   saveWordVal(id, el.value, false);
+  saveProgress();
 }
 function confirmWord(id){
   const el=document.getElementById(id); const p=id.split('-'); const si=p[1], wi=+p[2];
@@ -1080,6 +1154,7 @@ function confirmWord(id){
   const cls=confirmClass(v, el.dataset.ans);
   el.classList.remove('ok','near','bad'); el.classList.add(cls);
   saveWordVal(id, v, true);
+  saveProgress();
   if(cls==='ok') focusNextOpen(si,wi);
   else if(prev && prev.c && prev.v===v) focusNextOpen(si,wi); // 不对：先标色停住；同样内容再按一次空格就跳过
 }
@@ -1115,7 +1190,8 @@ function renderTimer(s){
       </div></div>`).join("");
     body=`<p class="hint">逐句跟读：点 <b>▶</b> 听一次、或 <b>🔁</b> 循环重复，跟着一句句读顺。<b>可以放音频跟读，也可以自己直接读。</b>读顺了切到「整段计时」冲刺目标时间。</p>
       ${rows}
-      <div class="row" style="margin-top:16px"><span class="spacer"></span><button class="btn teal" onclick="setReadMode('whole')">去整段计时 →</button></div>`;
+      <div class="row" style="margin-top:16px"><span class="spacer"></span><button class="btn teal" onclick="setReadMode('whole')">去整段计时 →</button></div>
+      <div id="rthistory">${renderRtHistory()}</div>`;
   } else {
     body=`<p class="hint">大声、流畅地朗读全文（不放音频，自己读）。点「开始朗读」会<b>同步录音</b>并计时，读完能回放。目标：<b>${target} 秒</b>内读完（约 ${a.wpm} 词/分钟）。达标才解锁下一步。</p>
       <div class="fulltext">${text}</div>
@@ -1140,7 +1216,7 @@ function renderRtHistory(){
       <span style="font-weight:bold;color:#000080;min-width:56px;font-family:'Courier New',monospace">第 ${r.no} 次</span>
       <span style="min-width:70px;font-variant-numeric:tabular-nums;font-family:'Courier New',monospace">${r.elapsed.toFixed(1)}s</span>
       <span style="min-width:64px;font-size:13px;font-weight:bold;color:${r.pass?'#008000':'#FF0000'}">${r.pass?'✓ 达标':'差一点'}</span>
-      ${r.url?`<audio controls src="${r.url}" style="height:34px"></audio>`:'<span style="font-size:12px;color:#808080">（未录音）</span>'}
+      ${recSrc(r)?`<audio controls preload="metadata" src="${recSrc(r)}" style="height:34px;max-width:100%"></audio>`:'<span style="font-size:12px;color:#808080">（未录音）</span>'}
     </div>`).join("");
   return `<div style="margin-top:24px">
     <div style="font-family:'Arial Black';color:#000080;margin-bottom:4px">朗读记录 <span style="font-size:13px;color:#808080;font-weight:normal">共 ${list.length} 次，越往上越新</span></div>
@@ -1180,7 +1256,7 @@ async function toggleTimer(target){
       const stream=await getMic();
       rtRec=new MediaRecorder(stream);
       rtRec.ondataavailable=e=>rtChunks.push(e.data);
-      rtRec.onstop=async()=>{ rtURL=await blobToDataURL(new Blob(rtChunks,{type:'audio/webm'})); showTimerResult(target); };
+      rtRec.onstop=async()=>{ rtURL=await saveRecording(rtChunks, rtRec); showTimerResult(target); };
       rtRec.start();
     }catch(e){ rtRec=null; }
     timerStart=Date.now(); btn.textContent="■ 读完了，停止"; btn.classList.add('rec');
@@ -1200,7 +1276,7 @@ function showTimerResult(target){
   const elapsed=window._elapsed;
   const pass=elapsed<=target;
   // 保存本次朗读（最新的放最前面）
-  state.readthroughs.unshift({no:state.readthroughs.length+1, elapsed, target, pass, url:rtURL});
+  state.readthroughs.unshift(Object.assign({no:state.readthroughs.length+1, elapsed, target, pass, ts:Date.now()}, rtURL||{}));
   saveProgress();
   const res=document.getElementById('tresult');
   if(pass){
@@ -1275,7 +1351,7 @@ function renderOutRecordings(){
     <div class="vocab-item">
       <span style="font-weight:bold;color:#000080;min-width:110px;font-family:'Courier New',monospace">${OUT_LABEL[r.level]||''}</span>
       ${r.elapsed?`<span style="min-width:60px;font-family:'Courier New',monospace">${r.elapsed.toFixed(1)}s</span>`:''}
-      <audio controls src="${r.url}" style="height:34px"></audio>
+      <audio controls preload="metadata" src="${recSrc(r)}" style="height:34px;max-width:100%"></audio>
       <button class="btn ghost sm" style="margin-left:auto" onclick="deleteOutRecording(${i})">删除</button>
     </div>`).join("");
   return `<div style="margin-top:20px">
@@ -1283,7 +1359,7 @@ function renderOutRecordings(){
     <div class="panel" style="padding:6px 18px">${rows}</div>
   </div>`;
 }
-function deleteOutRecording(i){ state.outputRecordings.splice(i,1); saveProgress(); document.getElementById('out-recordings').innerHTML=renderOutRecordings(); }
+function deleteOutRecording(i){ deleteRec((state.outputRecordings[i]||{}).recId); state.outputRecordings.splice(i,1); saveProgress(); document.getElementById('out-recordings').innerHTML=renderOutRecordings(); }
 async function addOutRecording(entry){
   state.outputRecordings.unshift(entry);
   saveProgress();
@@ -1321,7 +1397,7 @@ async function toggleRecite(){
     try{
       const st=await getMic(); rcRec=new MediaRecorder(st);
       rcRec.ondataavailable=e=>rcChunks.push(e.data);
-      rcRec.onstop=async()=>{ rcURL=await blobToDataURL(new Blob(rcChunks,{type:'audio/webm'})); showReciteResult(); };
+      rcRec.onstop=async()=>{ rcURL=await saveRecording(rcChunks, rcRec); showReciteResult(); };
       rcRec.start();
     }catch(e){ rcRec=null; }
     rcStart=Date.now(); btn.textContent="■ 背完了，停止";
@@ -1337,7 +1413,7 @@ async function toggleRecite(){
 function showReciteResult(){
   const el=document.getElementById('recite-result');
   if(el) el.innerHTML=`<div class="result-good" style="margin-top:8px">用时 ${(window._rcElapsed||0).toFixed(1)}s · 已存进下面「我的录音」，用「显示原文对照」自查</div>`;
-  if(rcURL) addOutRecording({level:3, url:rcURL, elapsed:window._rcElapsed, ts:Date.now()});
+  if(rcURL) addOutRecording(Object.assign({level:3, elapsed:window._rcElapsed, ts:Date.now()}, rcURL));
 }
 function toggleReciteText(){ const t=document.getElementById('recite-text'); if(t) t.style.display=t.style.display==='none'?'block':'none'; }
 function stopRecite(){ if(rcInt){ clearInterval(rcInt); rcInt=null; } if(rcRec && rcRec.state!=="inactive"){ try{rcRec.stop();}catch(e){} } }
@@ -1350,8 +1426,8 @@ async function toggleRec(){
       mediaRecorder=new MediaRecorder(stream); recChunks=[];
       mediaRecorder.ondataavailable=e=>recChunks.push(e.data);
       mediaRecorder.onstop=async()=>{
-        recURL=await blobToDataURL(new Blob(recChunks,{type:'audio/webm'}));
-        addOutRecording({level:outLevel, url:recURL, ts:Date.now()});
+        recURL=await saveRecording(recChunks, mediaRecorder);
+        addOutRecording(Object.assign({level:outLevel, ts:Date.now()}, recURL));
       };
       mediaRecorder.start(); btn.textContent="■ 停止录音";
     }catch(e){ alert("无法访问麦克风：请在浏览器里允许麦克风权限。\n"+e.message); }
@@ -1381,6 +1457,76 @@ function finishStep(i){
   setTimeout(()=>{ alert("🎉 这篇材料三步走完啦！你已经从「看着填」练到「张口说」。"); go('materials'); },100);
 }
 
+/* ---- 学习记录：学过的每篇、做到哪一步、跟读成绩、所有录音，方便复习 ---- */
+function hasActivity(p){
+  const d=p.dict||{};
+  return p.step>0 || (p.stepDone||[]).some(Boolean) || (p.readthroughs||[]).length || (p.outputRecordings||[]).length
+    || Object.keys(d.locked||{}).some(k=>(d.locked[k]||[]).length) || Object.keys(d.vals||{}).length
+    || Object.values(d.whole||{}).some(Boolean) || Object.values(d.layer||{}).some(Boolean);
+}
+function historyEntries(){
+  const all=loadAllProgress();
+  return Object.entries(all)
+    .map(([id,p])=>({id,p,a:findArticleById(id)}))
+    .filter(x=>x.a && (hasActivity(x.p) || completedArticles.has(x.id)))
+    .sort((x,y)=>(y.p.updated||0)-(x.p.updated||0));
+}
+function fmtWhen(ts){
+  if(!ts) return '';
+  const d=new Date(ts), now=new Date();
+  const hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  const day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();
+  const diff=Math.round((day(now)-day(d))/864e5);
+  return diff===0?'今天 '+hm : diff===1?'昨天 '+hm : (d.getMonth()+1)+'月'+d.getDate()+'日 '+hm;
+}
+function openFromHistory(id){ const a=findArticleById(id); if(a) openArticle(a); }
+function deleteHistoryRec(id, kind, i){
+  const all=loadAllProgress(); const p=all[id]; if(!p) return;
+  const list=kind==='rt'?p.readthroughs:p.outputRecordings;
+  if(!list||!list[i]) return;
+  if(!confirm('删掉这条录音？删了就找不回来了。')) return;
+  deleteRec(list[i].recId); list.splice(i,1);
+  try{ localStorage.setItem('kenliao_progress', JSON.stringify(all)); }catch(e){}
+  render();
+}
+function renderHistory(){
+  const list=historyEntries();
+  const all=loadAllProgress();
+  const nRec=Object.values(all).reduce((n,p)=>n+(p.readthroughs||[]).filter(recSrc).length+(p.outputRecordings||[]).filter(recSrc).length,0);
+  const stats=`<div class="panel" style="margin-bottom:16px"><h2>📊 总览</h2>
+    <div class="row" style="gap:8px">
+      <span class="streak">🔥 连续 ${state.streak} 天</span>
+      <span class="tag" style="font-size:13px">学过 ${list.length} 篇</span>
+      <span class="tag" style="font-size:13px;background:#00AA00;color:#fff">完成 ${list.filter(x=>completedArticles.has(x.id)).length} 篇</span>
+      <span class="tag" style="font-size:13px">录音 ${nRec} 条</span>
+      <span class="tag" style="font-size:13px">生词 ${state.vocab.length} 个</span>
+    </div></div>`;
+  if(!list.length) return `<h1>学习记录</h1>${stats}<div class="empty">还没有学习记录。<br>去材料库挑一篇开始吧，练过的每一篇都会出现在这里。</div>`;
+  const rows=list.map(({id,p,a})=>{
+    const done=completedArticles.has(id) || (p.stepDone||[]).every(Boolean);
+    const status=done?'<span class="tag" style="background:#00AA00;color:#fff;border-color:#000">✅ 已完成</span>'
+      :`<span class="tag" style="background:#FFFF00;color:#000;border-color:#000">📝 第${(p.step||0)+1}步 · ${STEP_NAME[p.step||0]}</span>`;
+    const rts=p.readthroughs||[], outs=p.outputRecordings||[];
+    const best=rts.length?Math.min(...rts.map(r=>r.elapsed)):null;
+    const recRows=[
+      ...rts.map((r,i)=>recSrc(r)?`<div class="vocab-item"><span style="min-width:96px;font-family:'Courier New',monospace;font-weight:bold;color:#000080">跟读 第${r.no}次</span><span style="font-family:'Courier New',monospace">${r.elapsed.toFixed(1)}s ${r.pass?'✓':''}</span><span style="font-size:11px;color:#808080">${fmtWhen(r.ts)}</span><audio controls preload="none" src="${recSrc(r)}" style="height:34px;max-width:100%"></audio><button class="btn ghost sm" onclick="deleteHistoryRec('${id}','rt',${i})">删除</button></div>`:''),
+      ...outs.map((r,i)=>recSrc(r)?`<div class="vocab-item"><span style="min-width:96px;font-family:'Courier New',monospace;font-weight:bold;color:#000080">${OUT_LABEL[r.level]||'脱稿'}</span>${r.elapsed?`<span style="font-family:'Courier New',monospace">${r.elapsed.toFixed(1)}s</span>`:''}<span style="font-size:11px;color:#808080">${fmtWhen(r.ts)}</span><audio controls preload="none" src="${recSrc(r)}" style="height:34px;max-width:100%"></audio><button class="btn ghost sm" onclick="deleteHistoryRec('${id}','out',${i})">删除</button></div>`:'')
+    ].filter(Boolean);
+    return `<div class="card" style="cursor:default;margin-bottom:12px">
+      <div class="card-tb">${done?'✅':'📝'} ${a.title}</div>
+      <div class="tags">${status}<span class="tag lv">${a.level||''}</span>${a.theme?`<span class="tag">${a.theme}</span>`:''}</div>
+      <div class="meta" style="margin:4px 0 8px">上次练习 ${fmtWhen(p.updated)||'—'}${best!=null?` · 跟读 ${rts.length} 次，最好 ${best.toFixed(1)}s（目标 ${rts[0].target}s）`:''}</div>
+      <div class="row" style="margin-bottom:12px">
+        <button class="btn teal sm" onclick="openFromHistory('${id}')">${done?'复习 →':'继续 →'}</button>
+      </div>
+      ${recRows.length?`<details style="margin:0 0 12px"><summary style="cursor:pointer;font-weight:bold;color:#000080">🎙 我的录音（${recRows.length} 条）</summary><div class="panel" style="padding:4px 10px;margin-top:6px">${recRows.join('')}</div></details>`:''}
+    </div>`;
+  }).join('');
+  return `<h1>学习记录</h1>${stats}
+    <p class="sub">练过的每一篇都在这里，最近的在最上面。点「继续」回到上次做到的地方（默写填过的字、跟读和脱稿的录音都还在）。</p>
+    ${rows}`;
+}
+
 /* ---- 词汇本 ---- */
 function renderVocab(){
   if(!state.vocab.length) return `<h1>词汇本</h1><div class="empty">还没有收词。<br>在「精听默写」里揭晓/没写出的单词会自动收进这里。</div>`;
@@ -1395,6 +1541,12 @@ function renderVocab(){
 
 loadState();
 render();
+/* 读出所有录音（IndexedDB），顺手把老版本存在 localStorage 里的录音搬过去；并申请"别自动清理我的数据" */
+(async()=>{
+  try{ await loadAllRecs(); await migrateOldRecs(); }catch(e){}
+  if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+  if(state.view==='materials' || state.view==='history') render();
+})();
 
 /* 手机「添加到主屏幕」后离线可用：service worker 缓存页面和听过的音频；有网时总是先取最新材料 */
 if('serviceWorker' in navigator && location.protocol==='https:'){
