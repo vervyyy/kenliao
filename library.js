@@ -8,7 +8,8 @@ window.KENLIAO_LIBRARY =
   "旅行",
   "社媒",
   "科技",
-  "情感"
+  "情感",
+  "育儿"
  ],
  "levels": [
   "初级",
@@ -1533,6 +1534,201 @@ window.KENLIAO_LIBRARY =
      "zh": "现在我把设界限看作一种尊重，而不是拒绝。"
     }
    ]
+  },
+  {
+   "id": "playground-toy-back",
+   "theme": "育儿",
+   "level": "初级",
+   "title": "Getting a Toy Back at the Playground",
+   "wpm": 155,
+   "gloss": {
+    "sweetie": "小宝贝",
+    "little": "小",
+    "one": "小家伙",
+    "playing": "玩",
+    "truck": "卡车",
+    "back": "回来",
+    "please": "请",
+    "know": "知道",
+    "really": "真的",
+    "fun": "好玩",
+    "grab": "抢",
+    "toys": "玩具",
+    "kids": "小朋友",
+    "nice": "友善",
+    "want": "想要",
+    "turn": "轮到一次",
+    "ask": "问",
+    "nicely": "好好地",
+    "play": "玩",
+    "thank": "谢谢",
+    "giving": "给",
+    "kind": "友善",
+    "done": "玩完",
+    "have": "拥有",
+    "let's": "我们来",
+    "take": "轮流（take turns）",
+    "turns": "轮流",
+    "okay": "好吗"
+   },
+   "sentences": [
+    {
+     "en": "Hi there, sweetie.",
+     "zh": "你好呀，小宝贝。"
+    },
+    {
+     "en": "My little one was playing with that truck.",
+     "zh": "我家宝宝刚才在玩那辆卡车。"
+    },
+    {
+     "en": "Can we have it back, please?",
+     "zh": "可以还给我们吗？"
+    },
+    {
+     "en": "I know, it's a really fun truck.",
+     "zh": "我知道，这辆卡车特别好玩。"
+    },
+    {
+     "en": "But we don't grab toys from other kids.",
+     "zh": "但我们不能抢别的小朋友的玩具哦。"
+    },
+    {
+     "en": "That's not very nice.",
+     "zh": "这样不太好哦。"
+    },
+    {
+     "en": "If you want a turn, you can ask nicely: Can I play with it?",
+     "zh": "如果你也想玩，可以好好问：我能玩一下吗？"
+    },
+    {
+     "en": "Thank you so much for giving it back!",
+     "zh": "谢谢你还给我们！"
+    },
+    {
+     "en": "That was really kind of you.",
+     "zh": "你真是个友善的孩子。"
+    },
+    {
+     "en": "When we're done, you can have a turn.",
+     "zh": "等我们玩完了，就轮到你玩。"
+    },
+    {
+     "en": "Let's take turns, okay?",
+     "zh": "我们轮流玩，好不好？"
+    }
+   ],
+   "added": "2026-12-09",
+   "v": 1796840366
+  },
+  {
+   "id": "playground-other-parent",
+   "theme": "育儿",
+   "level": "中级",
+   "title": "When Another Parent Pushes Back",
+   "wpm": 168,
+   "gloss": {
+    "excuse": "打扰一下",
+    "talk": "说话",
+    "child": "孩子",
+    "understand": "理解",
+    "trying": "试图",
+    "discipline": "管教",
+    "little": "小",
+    "one": "小家伙",
+    "grabbed": "抢走",
+    "toy": "玩具",
+    "right": "直接",
+    "out": "从……出来",
+    "kid's": "孩子的",
+    "hands": "手",
+    "asked": "请求",
+    "back": "回来",
+    "calmly": "平静地",
+    "politely": "礼貌地",
+    "yelling": "吼",
+    "touch": "碰",
+    "need": "需要",
+    "stand": "站出来（stand up for 维护）",
+    "own": "自己的",
+    "kid": "孩子",
+    "both": "两个都",
+    "still": "还",
+    "learning": "学",
+    "share": "分享",
+    "normal": "正常",
+    "maybe": "也许",
+    "help": "帮",
+    "take": "轮流（take turns）",
+    "turns": "轮流",
+    "together": "一起",
+    "comfortable": "舒服",
+    "happy": "乐意",
+    "let": "让",
+    "handle": "处理",
+    "rather": "宁愿",
+    "argue": "争吵",
+    "front": "前面（in front of 当着）",
+    "kids": "孩子们",
+    "fine": "行吧",
+    "next": "下一",
+    "time": "次",
+    "come": "来",
+    "first": "先",
+    "fair": "合理",
+    "find": "找"
+   },
+   "sentences": [
+    {
+     "en": "Excuse me, please don't talk to my child like that.",
+     "zh": "（对方家长）不好意思，请不要那样跟我的孩子说话。"
+    },
+    {
+     "en": "I understand, and I'm not trying to discipline your child.",
+     "zh": "我理解，我并不是要管教你的孩子。"
+    },
+    {
+     "en": "Your little one grabbed a toy right out of my kid's hands.",
+     "zh": "你家孩子刚才直接从我孩子手里把玩具抢走了。"
+    },
+    {
+     "en": "I just asked for it back, calmly and politely.",
+     "zh": "我只是心平气和、很礼貌地请孩子还回来。"
+    },
+    {
+     "en": "I wasn't yelling, and I didn't touch your child.",
+     "zh": "我没有吼，也没有碰你的孩子。"
+    },
+    {
+     "en": "But I do need to stand up for my own kid.",
+     "zh": "但我确实得维护我自己的孩子。"
+    },
+    {
+     "en": "They're both still learning how to share, and that's normal.",
+     "zh": "两个孩子都还在学怎么分享，这很正常。"
+    },
+    {
+     "en": "Maybe we can help them take turns together?",
+     "zh": "要不我们一起帮他们轮流玩？"
+    },
+    {
+     "en": "If you're not comfortable with that, I'm happy to let you handle it.",
+     "zh": "如果你觉得这样不舒服，我很乐意交给你来处理。"
+    },
+    {
+     "en": "I'd just rather we talk it out than argue in front of the kids.",
+     "zh": "我只是宁愿我们好好说开，也不想当着孩子的面吵起来。"
+    },
+    {
+     "en": "Fine, but next time, please come to me first.",
+     "zh": "（对方家长）行吧，但下次请先来找我。"
+    },
+    {
+     "en": "That's fair. Next time, I'll come find you first.",
+     "zh": "有道理。下次我会先来找你。"
+    }
+   ],
+   "added": "2026-12-09",
+   "v": 1796840385
   }
  ]
 };
